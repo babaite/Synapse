@@ -39,8 +39,10 @@
   --sheet-bg: #F2F2F7;
   --sheet-card: #FFFFFF;
   --sep: rgba(60, 60, 67, 0.12);
-  --switch-off: rgba(120, 120, 128, 0.20);
+  --switch-off: #D1D1D6;
+  --switch-off-edge: #B8B8BD;
   --switch-on: #34C759;
+  --switch-on-edge: #2FC253;
   --color-blue: #0088FF;
   
   --rank-1: #FF3B30; --rank-2: #FFCC00; --rank-3: #CD7F32;
@@ -65,8 +67,10 @@ html[data-theme="dark"] {
   --sheet-bg: #1C1C1E;
   --sheet-card: #2C2C2E;
   --sep: rgba(84, 84, 88, 0.5);
-  --switch-off: rgba(120, 120, 128, 0.36);
+  --switch-off: #3A3A3C;
+  --switch-off-edge: #545458;
   --switch-on: #30D158;
+  --switch-on-edge: #30D158;
   --color-blue: #0A84FF;
   
   --rank-1: #FF453A; --rank-2: #FFD60A; --rank-3: #E59A5C;
@@ -134,6 +138,11 @@ body.sheet-open { overflow: hidden; }
   background: var(--fill);
   display: flex; align-items: center;
   transform: translateZ(0);
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+.quick-capsule.is-pressed {
+  transform: scale(.96) translateZ(0);
+  transition: transform .1s ease-out;
 }
 .quick-btn {
   position: relative;
@@ -512,31 +521,40 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
 .settings-top-group { margin-top: 12px; }
 .switch-row { cursor: pointer; }
 
-/* Toggle semantics, colors and spring motion adapted from
-   seunghan91/ios27-design-system (MIT), using the kit's default 51×31 size. */
+/* Toggle proportions and styling matched to the supplied reference image:
+   an elongated capsule with a large white oval thumb and a thin edge. */
 .ios-switch {
-  position: relative; flex: 0 0 51px;
-  width: 51px; height: 31px; padding: 0; border: none;
+  position: relative; flex: 0 0 62px;
+  width: 62px; height: 26px; padding: 0; border: none;
   border-radius: 999px; background: var(--switch-off);
+  box-shadow: inset 0 0 0 1px var(--switch-off-edge);
   cursor: pointer; appearance: none; -webkit-appearance: none;
-  transition: background-color .2s cubic-bezier(.25, .46, .45, .94);
+  transition: background-color .2s cubic-bezier(.25, .46, .45, .94),
+              box-shadow .2s cubic-bezier(.25, .46, .45, .94);
 }
-.ios-switch[aria-checked="true"] { background: var(--switch-on); }
+.ios-switch[aria-checked="true"] {
+  background: var(--switch-on);
+  box-shadow: inset 0 0 0 1px var(--switch-on-edge);
+}
 .ios-switch:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-blue, #0088FF) 35%, transparent);
+  box-shadow: inset 0 0 0 1px var(--switch-on-edge),
+              0 0 0 4px color-mix(in srgb, var(--color-blue) 35%, transparent);
 }
 .switch-thumb {
-  position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
-  border-radius: 50%; background: #FFFFFF;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16);
-  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+  position: absolute; top: 2px; left: 2px; width: 36px; height: 22px;
+  box-sizing: border-box; border-radius: 999px; background: #FFFFFF;
+  border: 1.5px solid var(--switch-off-edge);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1),
+              border-color .2s cubic-bezier(.25, .46, .45, .94);
 }
-.ios-switch[aria-checked="true"] .switch-thumb { transform: translateX(20px); }
+.ios-switch[aria-checked="true"] .switch-thumb {
+  transform: translateX(22px);
+  border-color: var(--switch-on-edge);
+}
 @media (prefers-reduced-motion: reduce) {
   .ios-switch, .switch-thumb { transition: none; }
 }
-
 .settings-chevron {
   width: 15px; height: 15px; flex: 0 0 15px;
   color: var(--text-3);
@@ -549,6 +567,9 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
   flex: 0 0 auto; padding: 2px 6px; border-radius: 6px;
   background: var(--fill); color: var(--text-3); font-size: 10px; font-weight: 500;
 }
+.settings-source-tail { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.settings-badge-current { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+.settings-source { will-change: transform; }
 .settings-plus {
   display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%;
@@ -603,6 +624,11 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
   color: var(--text); font: inherit; font-size: 15px; text-align: right;
 }
 .settings-field input::placeholder { color: var(--text-3); }
+.settings-field input.settings-url-input {
+  text-align: left; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settings-field input.settings-url-input:focus { text-overflow: clip; }
 .settings-primary {
   display: block; width: calc(100% - 32px); margin: 18px 16px 8px;
   height: 48px; border: none; border-radius: 12px;
@@ -750,7 +776,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">0.5</span>
+          <span class="settings-value" id="appVersion">0.6</span>
         </div>
       </div>
     </div>
@@ -1727,6 +1753,7 @@ const root = document.documentElement;
 const appEl = document.querySelector('.app');
 const headerEl = document.querySelector('.header');
 const themeBtn = document.getElementById('themeBtn');
+const quickCapsule = document.querySelector('.quick-capsule');
 const refreshBtn = document.getElementById('refreshBtn');
 const settingsBtn = document.getElementById('settingsBtn');
 const settingsSheet = document.getElementById('settingsSheet');
@@ -1751,6 +1778,7 @@ const sheetScrollbar = document.getElementById('sheetScrollbar');
 let sourceEndpoints = {};
 const CHEVRON = '<svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
+bindPress(quickCapsule);
 bindPress(themeBtn);
 bindPress(refreshBtn);
 bindPress(settingsBtn);
@@ -1831,7 +1859,7 @@ let sheetAnim = null;
 let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
-let appVersion = '0.5';
+let appVersion = '0.6';
 
 function readSourceOrder() {
   try {
@@ -1905,14 +1933,13 @@ function updateSettingsUI() {
   if (!settingsSources) return;
   const rows = [];
   sourceOrder.forEach(tab => {
-    if (tab === activeTab) return;
-    const source = SOURCE_META[tab];
+    const isActive = tab === activeTab;
     const tabImage = document.querySelector(`.tab[data-tab="${tab}"] img`);
     const invert = tabImage && tabImage.classList.contains('tab-logo-invert') ? ' settings-logo-invert' : '';
     const logo = tabImage ? `<img class="${invert.trim()}" src="${tabImage.src}" alt="">` : '';
-    rows.push(`<button class="settings-row settings-source" type="button" data-source-kind="builtin" data-source-tab="${tab}">
+    rows.push(`<button class="settings-row settings-source${isActive ? ' is-active' : ''}" type="button" data-source-kind="builtin" data-source-tab="${tab}">
       <span class="settings-source-name">${logo}<span>${esc(getSourceName(tab))}</span></span>
-      ${CHEVRON}
+      <span class="settings-source-tail">${isActive ? '<span class="settings-badge settings-badge-current">当前</span>' : ''}${CHEVRON}</span>
     </button>`);
   });
   customSources.forEach(source => {
@@ -1999,7 +2026,7 @@ function renderBuiltinSourcePage(tab) {
   subpageScroll.innerHTML = `
     <div class="settings-group">
       <label class="settings-field"><span>名称</span><input id="builtinEditName" maxlength="40" value="${esc(getSourceName(tab))}"></label>
-      <label class="settings-field"><span>抓包网址</span><input id="builtinEditUrl" type="url" inputmode="url" value="${esc(endpoint)}" placeholder="https://"></label>
+      <label class="settings-field"><span>抓包网址</span><input class="settings-url-input" id="builtinEditUrl" type="url" inputmode="url" value="${esc(endpoint)}" placeholder="https://" title="${esc(endpoint)}"></label>
     </div>
     <p class="settings-note">这里会显示该榜单实际的数据抓包地址。修改后会用于本地数据抓取；留空则恢复内置地址。</p>`;
   animateToSubpage(getSourceName(tab));
@@ -2017,7 +2044,7 @@ function renderCustomSourcePage(id) {
   subpageScroll.innerHTML = `
     <div class="settings-group">
       <label class="settings-field"><span>名称</span><input id="customEditName" maxlength="40" value="${esc(source.name)}"></label>
-      <label class="settings-field"><span>网址</span><input id="customEditUrl" type="url" inputmode="url" value="${esc(source.url)}"></label>
+      <label class="settings-field"><span>网址</span><input class="settings-url-input" id="customEditUrl" type="url" inputmode="url" value="${esc(source.url)}" title="${esc(source.url)}"></label>
     </div>
     <div class="settings-group">
       <button class="settings-row settings-destructive" type="button" data-page-action="delete-custom">
@@ -2033,7 +2060,7 @@ function renderAddSourcePage() {
   subpageScroll.innerHTML = `
     <div class="settings-group">
       <label class="settings-field"><span>名称</span><input id="customSourceName" maxlength="40" placeholder="例如：某榜单"></label>
-      <label class="settings-field"><span>网址</span><input id="customSourceUrl" type="url" inputmode="url" placeholder="https://"></label>
+      <label class="settings-field"><span>网址</span><input class="settings-url-input" id="customSourceUrl" type="url" inputmode="url" placeholder="https://"></label>
     </div>
     <p class="settings-note">自定义源仅保存在本机，用于快速打开对应网页，不参与排行榜抓取。</p>`;
   animateToSubpage('新增源');
@@ -2390,6 +2417,10 @@ function cancelSort() {
   sortState.row.classList.remove('is-sorting');
   settingsSources.classList.remove('is-sorting');
   settingsSources.style.touchAction = '';
+  settingsSources.querySelectorAll('.settings-source').forEach(row => {
+    row.style.transition = '';
+    row.style.transform = '';
+  });
   sortState = null;
 }
 
@@ -2416,6 +2447,30 @@ function startSourcePress(event) {
   };
 }
 
+function captureSourceTops() {
+  const tops = new Map();
+  settingsSources.querySelectorAll('.settings-source').forEach(row => {
+    tops.set(row, row.getBoundingClientRect().top);
+  });
+  return tops;
+}
+
+function animateSourceReorder(tops) {
+  settingsSources.querySelectorAll('.settings-source').forEach(row => {
+    const oldTop = tops.get(row);
+    if (oldTop === undefined) return;
+    const newTop = row.getBoundingClientRect().top;
+    const delta = oldTop - newTop;
+    if (Math.abs(delta) < 1) return;
+    row.style.transition = 'none';
+    row.style.transform = `translateY(${delta}px)`;
+    requestAnimationFrame(() => {
+      row.style.transition = 'transform .18s cubic-bezier(.32, .72, 0, 1)';
+      row.style.transform = '';
+    });
+  });
+}
+
 function moveSourcePress(event) {
   if (!sortState || event.pointerId !== sortState.pointerId) return;
   if (!sortState.active) {
@@ -2436,22 +2491,20 @@ function moveSourcePress(event) {
     }
   }
   const firstCustom = settingsSources.querySelector('[data-source-kind="custom"]');
+  const beforeTops = captureSourceTops();
   if (target) settingsSources.insertBefore(sortState.row, target);
   else settingsSources.insertBefore(sortState.row, firstCustom || null);
+  animateSourceReorder(beforeTops);
   updateSheetScrollbar(false);
 }
 
 function persistSourceOrder() {
-  const visible = [...settingsSources.querySelectorAll('.settings-source[data-source-kind="builtin"]')]
+  const next = [...settingsSources.querySelectorAll('.settings-source[data-source-kind="builtin"]')]
     .map(row => row.dataset.sourceTab);
-  const activeIndex = sourceOrder.indexOf(activeTab);
-  const next = visible.filter(tab => tab !== activeTab);
-  if (activeIndex >= 0) next.splice(activeIndex, 0, activeTab);
-  else next.unshift(activeTab);
+  if (!next.length) return;
   sourceOrder = next;
   try { localStorage.setItem('lg-source-order', JSON.stringify(next)); } catch (e) {}
   applyTabOrder();
-  updateSettingsUI();
 }
 
 function endSourcePress(event) {
@@ -2466,6 +2519,10 @@ function endSourcePress(event) {
   sortState.row.classList.remove('is-sorting');
   settingsSources.classList.remove('is-sorting');
   settingsSources.style.touchAction = '';
+  settingsSources.querySelectorAll('.settings-source').forEach(row => {
+    row.style.transition = '';
+    row.style.transform = '';
+  });
   sortState = null;
 }
 
