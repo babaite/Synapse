@@ -1,4 +1,6 @@
-# AI 大模型排行榜 · 本地版
+# Synapse
+
+> AI 大模型排行榜 · 本地版
 
 页面入口：http://127.0.0.1:8901/
 
@@ -71,7 +73,7 @@ python3.13 -m venv .venv
 - 设置内分割线两端各留 16px 内缩，不再拉满
 - 设置内分组使用更大的 22px 圆角，设置卡片为全宽 24px 顶部圆角
 - 设置遮罩压暗约 26%，设置卡片阴影为 `0 -4px 18px rgba(0,0,0,.07)`；深色模式使用深灰卡片配色，而不是纯黑
-- 关于页只显示版本号，当前为 1.5
+- 关于页只显示版本号，当前为 1.6
 - 点击遮罩、关闭按钮或按 Esc 可收回设置面板，页面滚动位置保持不变
 
 ## 表格交互
@@ -96,10 +98,10 @@ python3.13 -m venv .venv
 - 更新版本并打包：
 
 ```bash
-./release.sh 1.6
+./release.sh 1.7
 ```
 
-脚本会更新 `VERSION`，并把运行所需文件打包到 `dist/天梯榜-1.6.zip`（`.venv`、`.cache`、`dist` 不进入仓库）。
+脚本会更新 `VERSION`，并把运行所需文件打包到 `dist/Synapse-1.7.zip`（`.venv`、`.cache`、`dist` 不进入仓库）。
 
 ## 第三方
 
@@ -130,7 +132,7 @@ python3 scripts/build_static.py
 2. `Settings → Pages → Build and deployment`
 3. Source 选择 `Deploy from a branch`
 4. Branch 选择 `main`，Folder 选择 `/docs`
-5. 访问 `https://<用户名>.github.io/<仓库名>/`
+5. 访问 `https://<用户名>.github.io/Synapse/`
 
 这种方式数据是 `docs/api` 里最近一次提交的快照。
 

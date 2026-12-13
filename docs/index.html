@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<title>AI 大模型排行榜 · 极简稳定版</title>
+<title>Synapse · AI 大模型排行榜</title>
+<meta name="description" content="Synapse — AI 大模型排行榜">
+<meta name="application-name" content="Synapse">
+<meta name="apple-mobile-web-app-title" content="Synapse">
 <script>
   // 在首次绘制前恢复主题，避免页面闪白/闪黑
   (function () {
@@ -779,7 +782,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">1.5</span>
+          <span class="settings-value" id="appVersion">1.6</span>
         </div>
       </div>
     </div>
@@ -1871,7 +1874,7 @@ let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
 let sourceSortable = null;
-let appVersion = '1.5';
+let appVersion = '1.6';
 
 function readSourceOrder() {
   try {

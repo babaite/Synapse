@@ -14,7 +14,7 @@ fi
 
 printf '%s\n' "$VERSION" > VERSION
 mkdir -p dist
-ZIP="dist/天梯榜-${VERSION}.zip"
+ZIP="dist/Synapse-${VERSION}.zip"
 rm -f "$ZIP"
 
 ITEMS=(index.html server.py requirements.txt start-server.sh README.md VERSION assets docs scripts .github)

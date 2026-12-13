@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Local leaderboard API + static server for 天梯榜.
+"""Local leaderboard API + static server for Synapse.
 
 Run with:
     .venv/bin/python server.py
@@ -1174,7 +1174,7 @@ def main():
     host = "127.0.0.1"
     port = 8901
     server = ThreadingHTTPServer((host, port), Handler)
-    print(f"天梯榜已启动: http://{host}:{port}/")
+    print(f"Synapse 已启动: http://{host}:{port}/")
     print("榜单接口: /api/rankings/<aa|oc|hf|lmsys|livebench|superclue>")
     try:
         server.serve_forever()
