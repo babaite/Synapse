@@ -60,7 +60,7 @@ Set Pages Source to `GitHub Actions`, or deploy the `/docs` folder from `main` m
 
 ## 版本 / Version
 
-`1.9`
+`1.10`
 
 ---
 

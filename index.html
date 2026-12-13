@@ -38,6 +38,7 @@
   --pill-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   
   --card-bg: rgba(255, 255, 255, 0.75);
+  --card-mobile: rgba(255, 255, 255, 0.94);
   --card-border: rgba(255, 255, 255, 0.9);
   --sheet-bg: #F2F2F7;
   --sheet-card: #FFFFFF;
@@ -67,6 +68,7 @@ html[data-theme="dark"] {
   --pill-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   
   --card-bg: rgba(28, 28, 30, 0.75);
+  --card-mobile: rgba(28, 28, 30, 0.94);
   --card-border: rgba(84, 84, 88, 0.5);
   --sheet-bg: #1C1C1E;
   --sheet-card: #2C2C2E;
@@ -234,8 +236,9 @@ html[data-theme="dark"] .tab-logo.tab-logo-invert { filter: invert(1); }
 .group {
   background: var(--card-bg);
   -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
-  clip-path: inset(0 round 24px); -webkit-clip-path: inset(0 round 24px);
-  position: relative; transform: translateZ(0);
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
   min-height: calc(100vh - 200px);
   min-height: calc(100dvh - 200px);
 }
@@ -251,7 +254,7 @@ html[data-theme="dark"] .tab-logo.tab-logo-invert { filter: invert(1); }
   --row-pad-y: 12px;
   display: flex; align-items: center; gap: 12px; padding: 12px var(--row-inset);
   height: 74px; box-sizing: border-box;
-  transform-origin: center center; will-change: transform;
+  transform-origin: center center;
   transition: transform .46s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .row img { -webkit-user-drag: none; user-select: none; }
@@ -260,6 +263,7 @@ html[data-theme="dark"] .tab-logo.tab-logo-invert { filter: invert(1); }
 }
 /* 按压只做 iOS 胶囊式缩放，不改变行背景和文字颜色 */
 .row.is-pressing .row-main {
+  will-change: transform;
   transform: scale(0.972);
   transition: transform .12s ease-out;
 }
@@ -336,6 +340,8 @@ html[data-theme="dark"] .row-detail { background: rgba(120, 120, 128, 0.18); }
 .panel.animate-rows .row {
   animation: rowMaterialise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(min(var(--i, 0), 20) * 0.02s);
+  will-change: opacity, transform, filter;
+  backface-visibility: hidden;
 }
 
 .rank {
@@ -565,7 +571,6 @@ html[data-theme="dark"] .settings-sheet { box-shadow: 0 -4px 18px rgba(0, 0, 0, 
 }
 .settings-source-tail { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .settings-badge-current { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
-.settings-source { will-change: transform; }
 .source-ghost { opacity: .25; background: var(--fill) !important; }
 .source-chosen { background: var(--fill) !important; }
 .source-fallback {
@@ -660,6 +665,21 @@ html[data-theme="dark"] .sheet-scrollbar span { background: rgba(235, 235, 245, 
 .page-scrollbar.visible, .sheet-scrollbar.visible { opacity: 1; }
 body.sheet-open .page-scrollbar { opacity: 0 !important; }
 
+
+/* Mobile: remove expensive full-list/detail blurs and keep a near-opaque card. */
+@media (max-width: 640px) {
+  .group {
+    background: var(--card-mobile);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .row-detail {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(120, 120, 128, 0.12);
+  }
+  html[data-theme="dark"] .row-detail { background: rgba(120, 120, 128, 0.20); }
+}
 
 @media(max-width:400px) {
   .app { padding: calc(20px + env(safe-area-inset-top)) 16px 0; } 
@@ -782,7 +802,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">1.9</span>
+          <span class="settings-value" id="appVersion">1.10</span>
         </div>
       </div>
     </div>
@@ -1145,13 +1165,15 @@ function updateVirtual(tab, force = false) {
   state.start = start;
   const key = `${start}:${end}:${expandedRank || 0}`;
 
-  list.style.height = `${totalHeight}px`;
+  const heightStyle = `${totalHeight}px`;
+  if (list.style.height !== heightStyle) list.style.height = heightStyle;
   if (!force) {
     window.clearTimeout(panel._animTimer);
     panel.classList.remove('animate-rows');
   }
 
-  win.style.transform = `translateY(${offsetFor(start)}px)`;
+  const transformStyle = `translateY(${offsetFor(start)}px)`;
+  if (win.style.transform !== transformStyle) win.style.transform = transformStyle;
   if (!force && key === state.windowKey) return;
   state.windowKey = key;
   win.innerHTML = state.items.slice(start, end)
@@ -1879,7 +1901,7 @@ let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
 let sourceSortable = null;
-let appVersion = '1.9';
+let appVersion = '1.10';
 
 function readSourceOrder() {
   try {
