@@ -44,6 +44,7 @@
   --switch-on: #34C759;
   --switch-on-edge: #24A947;
   --color-blue: #0088FF;
+  --control-circle: 40px;
   
   --rank-1: #FF3B30; --rank-2: #FFCC00; --rank-3: #CD7F32;
   --rank-4: #32ADE6; --rank-5: #34C759;
@@ -120,7 +121,7 @@ body.sheet-open .header { pointer-events: none; }
 body.sheet-open { overflow: hidden; }
 
 .icon-btn {
-  width: 40px; height: 40px; border-radius: 50%;
+  width: var(--control-circle); height: var(--control-circle); border-radius: 50%;
   background: var(--fill); color: var(--text);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; border: none;
@@ -456,7 +457,7 @@ body.sheet-open .scrim { pointer-events: auto; }
 .sheet-circle[hidden] { display: flex; visibility: hidden; pointer-events: none; }
 .sheet-title { text-align: center; font-size: 17px; font-weight: 600; letter-spacing: .01em; }
 .sheet-circle {
-  width: 40px; height: 40px; border-radius: 50%;
+  width: var(--control-circle); height: var(--control-circle); border-radius: 50%;
   border: none; background: var(--fill); color: var(--text);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; transform: translateZ(0);
@@ -600,7 +601,7 @@ html[data-theme="dark"] .settings-sheet { box-shadow: 0 -4px 18px rgba(0, 0, 0, 
 .subpage-scroll::-webkit-scrollbar { width: 0; height: 0; }
 .subpage-scrollbar { top: 70px; bottom: 8px; z-index: 6; }
 .sheet-check {
-  width: 40px; height: 40px; border-radius: 50%;
+  width: var(--control-circle); height: var(--control-circle); border-radius: 50%;
   border: none; background: var(--blue); color: #FFFFFF;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; transform: translateZ(0);
@@ -778,7 +779,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">1.3</span>
+          <span class="settings-value" id="appVersion">1.4</span>
         </div>
       </div>
     </div>
@@ -787,7 +788,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
   <div class="settings-subpage" id="settingsSubpage" hidden>
     <div class="subpage-top sheet-top">
       <button class="sheet-circle" type="button" data-page-action="back" aria-label="返回">
-        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15.8 5.5 9.2 12l6.6 6.5"/></svg>
+        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15.3 5.5 8.7 12l6.6 6.5"/></svg>
       </button>
       <div class="sheet-title" id="subpageTitle">编辑源</div>
       <button class="sheet-check" type="button" data-page-action="save" aria-label="保存">
@@ -1863,7 +1864,7 @@ let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
 let sourceSortable = null;
-let appVersion = '1.3';
+let appVersion = '1.4';
 
 function readSourceOrder() {
   try {
