@@ -542,16 +542,13 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
               0 0 0 4px color-mix(in srgb, var(--color-blue) 35%, transparent);
 }
 .switch-thumb {
-  position: absolute; top: 1.5px; left: 1.5px; width: 40px; height: 23px;
+  position: absolute; top: 1px; left: 1px; width: 42px; height: 24px;
   box-sizing: border-box; border-radius: 999px; background: #FFFFFF;
-  border: 2px solid var(--switch-off-edge);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .22), 0 1px 2px rgba(0, 0, 0, .12);
-  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1),
-              border-color .2s cubic-bezier(.25, .46, .45, .94);
+  border: none; box-shadow: none;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
 }
 .ios-switch[aria-checked="true"] .switch-thumb {
-  transform: translateX(19px);
-  border-color: var(--switch-on-edge);
+  transform: translateX(18px);
 }
 @media (prefers-reduced-motion: reduce) {
   .ios-switch, .switch-thumb { transition: none; }
@@ -787,7 +784,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">0.7</span>
+          <span class="settings-value" id="appVersion">0.8</span>
         </div>
       </div>
     </div>
@@ -1872,7 +1869,7 @@ let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
 let sourceSortable = null;
-let appVersion = '0.7';
+let appVersion = '0.8';
 
 function readSourceOrder() {
   try {
