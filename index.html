@@ -39,10 +39,13 @@
   --sheet-bg: #F2F2F7;
   --sheet-card: #FFFFFF;
   --sep: rgba(60, 60, 67, 0.12);
+  --switch-off: rgba(120, 120, 128, 0.20);
+  --switch-on: #34C759;
+  --color-blue: #0088FF;
   
   --rank-1: #FF3B30; --rank-2: #FFCC00; --rank-3: #CD7F32;
   --rank-4: #32ADE6; --rank-5: #34C759;
-  --green: #34C759; --purple: #AF52DE; --blue: #007AFF; --orange: #FF9500; --pink: #FF2D55; --teal: #5AC8FA;
+  --green: #34C759; --purple: #AF52DE; --blue: #0088FF; --orange: #FF9500; --pink: #FF2D55; --teal: #5AC8FA;
 }
 html[data-theme="dark"] {
   --bg-base: #000000;
@@ -62,6 +65,9 @@ html[data-theme="dark"] {
   --sheet-bg: #1C1C1E;
   --sheet-card: #2C2C2E;
   --sep: rgba(84, 84, 88, 0.5);
+  --switch-off: rgba(120, 120, 128, 0.36);
+  --switch-on: #30D158;
+  --color-blue: #0A84FF;
   
   --rank-1: #FF453A; --rank-2: #FFD60A; --rank-3: #E59A5C;
   --rank-4: #64D2FF; --rank-5: #30D158;
@@ -478,6 +484,11 @@ body.sheet-open .scrim { pointer-events: auto; }
   font: inherit; font-size: 16px; font-weight: 500; cursor: pointer;
 }
 .settings-add-button:active { opacity: .75; }
+.settings-row:focus-visible, .settings-add-button:focus-visible,
+.sheet-circle:focus-visible, .sheet-check:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-blue) 35%, transparent);
+}
 .settings-row {
   position: relative;
   width: 100%; min-height: 48px; box-sizing: border-box;
@@ -500,26 +511,32 @@ button.settings-row:active { background: var(--fill); }
 html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter: invert(1); }
 .settings-top-group { margin-top: 12px; }
 .switch-row { cursor: pointer; }
+
+/* Toggle semantics, colors and spring motion adapted from
+   seunghan91/ios27-design-system (MIT). The track keeps a slimmer 60×24
+   profile requested for this app instead of the kit's 51×31 default. */
 .ios-switch {
-  position: relative; width: 58px; height: 26px; flex: 0 0 58px;
-  display: inline-block;
+  position: relative; flex: 0 0 60px;
+  width: 60px; height: 24px; padding: 0; border: none;
+  border-radius: 999px; background: var(--switch-off);
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+  transition: background-color .2s cubic-bezier(.25, .46, .45, .94);
 }
-.ios-switch input {
-  position: absolute; inset: 0; z-index: 2;
-  width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
-}
-.switch-track {
-  position: absolute; inset: 0; border-radius: 100px;
-  background: var(--fill); transition: background .25s ease;
+.ios-switch[aria-checked="true"] { background: var(--switch-on); }
+.ios-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-blue, #0088FF) 35%, transparent);
 }
 .switch-thumb {
-  position: absolute; top: 2px; left: 2px; width: 22px; height: 22px;
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
   border-radius: 50%; background: #FFFFFF;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, .22);
-  transition: transform .28s cubic-bezier(.32, .72, 0, 1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
 }
-.ios-switch input:checked + .switch-track { background: #34C759; }
-.ios-switch input:checked + .switch-track .switch-thumb { transform: translateX(32px); }
+.ios-switch[aria-checked="true"] .switch-thumb { transform: translateX(36px); }
+@media (prefers-reduced-motion: reduce) {
+  .ios-switch, .switch-thumb { transition: none; }
+}
 
 .settings-chevron {
   width: 15px; height: 15px; flex: 0 0 15px;
@@ -716,13 +733,12 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
   <div class="sheet-pages">
     <div class="settings-page" id="settingsRoot">
       <div class="settings-group settings-top-group">
-        <label class="settings-row switch-row">
+        <div class="settings-row switch-row" id="followSystemRow">
           <span>跟随系统</span>
-          <span class="ios-switch">
-            <input type="checkbox" id="followSystem">
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </span>
-        </label>
+          <button class="ios-switch" id="followSystem" type="button" role="switch" aria-checked="true" aria-label="跟随系统">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
       </div>
 
       <div class="settings-caption">榜单源</div>
@@ -735,7 +751,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">0.3</span>
+          <span class="settings-value" id="appVersion">0.4</span>
         </div>
       </div>
     </div>
@@ -1729,6 +1745,7 @@ const subpageBack = settingsSubpage.querySelector('[data-page-action="back"]');
 const settingsSources = document.getElementById('settingsSources');
 const addSourceButton = document.getElementById('addSourceButton');
 const followSystem = document.getElementById('followSystem');
+const followSystemRow = document.getElementById('followSystemRow');
 const appVersionEl = document.getElementById('appVersion');
 const pageScrollbar = document.getElementById('pageScrollbar');
 const sheetScrollbar = document.getElementById('sheetScrollbar');
@@ -1766,7 +1783,7 @@ try {
 }
 
 function syncThemeSwitch() {
-  if (followSystem) followSystem.checked = themeMode === 'system';
+  if (followSystem) followSystem.setAttribute('aria-checked', themeMode === 'system' ? 'true' : 'false');
 }
 
 function applyThemeMode(mode) {
@@ -1776,11 +1793,22 @@ function applyThemeMode(mode) {
   syncThemeSwitch();
 }
 
+function toggleFollowSystem() {
+  haptic(10);
+  if (themeMode === 'system') applyThemeMode(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  else applyThemeMode('system');
+}
+
 if (followSystem) {
-  followSystem.addEventListener('change', () => {
-    haptic(10);
-    if (followSystem.checked) applyThemeMode('system');
-    else applyThemeMode(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  followSystem.addEventListener('click', event => {
+    event.stopPropagation();
+    toggleFollowSystem();
+  });
+}
+if (followSystemRow) {
+  followSystemRow.addEventListener('click', event => {
+    if (event.target.closest('.ios-switch')) return;
+    toggleFollowSystem();
   });
 }
 
@@ -1804,7 +1832,7 @@ let sheetAnim = null;
 let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
-let appVersion = '0.3';
+let appVersion = '0.4';
 
 function readSourceOrder() {
   try {
