@@ -779,7 +779,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">1.4</span>
+          <span class="settings-value" id="appVersion">1.5</span>
         </div>
       </div>
     </div>
@@ -803,6 +803,9 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
 
 <script src="assets/Sortable.min.js"></script>
 <script>
+const STATIC_MODE = window.__STATIC_MODE__ === true;
+const API_BASE = STATIC_MODE ? 'api' : '/api';
+
 const SOURCE_META = {
   aa: { title: 'Artificial Analysis', digits: 0 },
   oc: { title: 'OpenCompass', digits: 2 },
@@ -1586,7 +1589,10 @@ async function loadSource(tab, force = false) {
   const meta = SOURCE_META[tab];
   if (!DATA[tab]) renderState(tab, meta.title, `正在获取 ${meta.title}…`, false);
 
-  const request = fetch(`/api/rankings/${tab}${force ? '?refresh=1' : ''}`, { cache: 'no-store' })
+  const url = STATIC_MODE
+    ? `${API_BASE}/rankings/${tab}.json${force ? `?v=${Date.now()}` : ''}`
+    : `${API_BASE}/rankings/${tab}${force ? '?refresh=1' : ''}`;
+  const request = fetch(url, { cache: 'no-store' })
     .then(async response => {
       let body = null;
       try { body = await response.json(); } catch (error) { /* handled below */ }
@@ -1864,7 +1870,7 @@ let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
 let sourceSortable = null;
-let appVersion = '1.4';
+let appVersion = '1.5';
 
 function readSourceOrder() {
   try {
@@ -2026,14 +2032,17 @@ function renderBuiltinSourcePage(tab) {
   const source = SOURCE_META[tab];
   if (!source) return;
   const endpoint = getEndpointFor(tab);
+  const endpointField = STATIC_MODE
+    ? `<input class="settings-url-input" id="builtinEditUrl" type="url" inputmode="url" value="${esc(endpoint)}" placeholder="https://" title="${esc(endpoint)}" readonly>`
+    : `<input class="settings-url-input" id="builtinEditUrl" type="url" inputmode="url" value="${esc(endpoint)}" placeholder="https://" title="${esc(endpoint)}">`;
   settingsSubpage.dataset.pageKind = 'builtin';
   settingsSubpage.dataset.sourceTab = tab;
   subpageScroll.innerHTML = `
     <div class="settings-group">
       <label class="settings-field"><span>名称</span><input id="builtinEditName" maxlength="40" value="${esc(getSourceName(tab))}"></label>
-      <label class="settings-field"><span>抓包网址</span><input class="settings-url-input" id="builtinEditUrl" type="url" inputmode="url" value="${esc(endpoint)}" placeholder="https://" title="${esc(endpoint)}"></label>
+      <label class="settings-field"><span>抓包网址</span>${endpointField}</label>
     </div>
-    <p class="settings-note">这里会显示该榜单实际的数据抓包地址。修改后会用于本地数据抓取；留空则恢复内置地址。</p>`;
+    <p class="settings-note">${STATIC_MODE ? '静态部署：抓包网址只读，名称修改只保存在本机。' : '这里会显示该榜单实际的数据抓包地址。修改后会用于本地数据抓取；留空则恢复内置地址。'}</p>`;
   animateToSubpage(getSourceName(tab));
 }
 
@@ -2099,7 +2108,8 @@ addSourceButton.addEventListener('click', renderAddSourcePage);
 
 async function loadSourceConfig() {
   try {
-    const response = await fetch('/api/source-config', { cache: 'no-store' });
+    const configUrl = STATIC_MODE ? `${API_BASE}/source-config.json` : '/api/source-config';
+    const response = await fetch(configUrl, { cache: 'no-store' });
     if (!response.ok) return;
     const data = await response.json();
     sourceEndpoints = data.sources || {};
@@ -2132,6 +2142,16 @@ async function saveSubpage() {
           showToast('抓包网址格式不正确');
           return;
         }
+      }
+      if (STATIC_MODE) {
+        if (!sourceOverrides[tab] || typeof sourceOverrides[tab] !== 'object') sourceOverrides[tab] = {};
+        sourceOverrides[tab].name = name;
+        try { localStorage.setItem('lg-source-overrides', JSON.stringify(sourceOverrides)); } catch (e) {}
+        applySourceOverrides();
+        updateSettingsUI();
+        goBackToRoot();
+        showToast('静态版：已保存本地名称，抓包地址只读');
+        return;
       }
       const response = await fetch('/api/source-config', {
         method: 'POST',
@@ -2568,7 +2588,7 @@ document.addEventListener('pointerup', endSourcePress);
 document.addEventListener('pointercancel', endSourcePress);
 
 function loadVersion() {
-  fetch('/VERSION', { cache: 'no-store' })
+  fetch(STATIC_MODE ? 'VERSION' : '/VERSION', { cache: 'no-store' })
     .then(response => response.ok ? response.text() : '')
     .then(text => {
       const version = text.trim();

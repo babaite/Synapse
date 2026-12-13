@@ -17,7 +17,7 @@ mkdir -p dist
 ZIP="dist/天梯榜-${VERSION}.zip"
 rm -f "$ZIP"
 
-ITEMS=(index.html server.py requirements.txt start-server.sh README.md VERSION assets)
+ITEMS=(index.html server.py requirements.txt start-server.sh README.md VERSION assets docs scripts .github)
 if [[ -d fallback ]]; then
   ITEMS+=(fallback)
 fi

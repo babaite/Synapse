@@ -71,7 +71,7 @@ python3.13 -m venv .venv
 - 设置内分割线两端各留 16px 内缩，不再拉满
 - 设置内分组使用更大的 22px 圆角，设置卡片为全宽 24px 顶部圆角
 - 设置遮罩压暗约 26%，设置卡片阴影为 `0 -4px 18px rgba(0,0,0,.07)`；深色模式使用深灰卡片配色，而不是纯黑
-- 关于页只显示版本号，当前为 1.4
+- 关于页只显示版本号，当前为 1.5
 - 点击遮罩、关闭按钮或按 Esc 可收回设置面板，页面滚动位置保持不变
 
 ## 表格交互
@@ -96,12 +96,58 @@ python3.13 -m venv .venv
 - 更新版本并打包：
 
 ```bash
-./release.sh 1.5
+./release.sh 1.6
 ```
 
-脚本会更新 `VERSION`，并把运行所需文件打包到 `dist/天梯榜-1.5.zip`（`.venv`、`.cache`、`dist` 不进入仓库）。
+脚本会更新 `VERSION`，并把运行所需文件打包到 `dist/天梯榜-1.6.zip`（`.venv`、`.cache`、`dist` 不进入仓库）。
 
 ## 第三方
 
 - 拖拽排序：[SortableJS](https://github.com/SortableJS/Sortable) 1.15.6，MIT License，文件位于 `assets/Sortable.min.js`。
 - 开关语义与部分动效参考：[ios27-design-system](https://github.com/seunghan91/ios27-design-system)，MIT License。
+
+## GitHub Pages
+
+仓库内已带一份可静态部署的站点：
+
+```text
+docs/
+  index.html
+  VERSION
+  assets/
+  api/rankings/*.json
+```
+
+本地生成静态站（使用 `fallback/` 快照）：
+
+```bash
+python3 scripts/build_static.py
+```
+
+### 方式一：直接从分支部署
+
+1. 新建公开 GitHub 仓库并推送代码
+2. `Settings → Pages → Build and deployment`
+3. Source 选择 `Deploy from a branch`
+4. Branch 选择 `main`，Folder 选择 `/docs`
+5. 访问 `https://<用户名>.github.io/<仓库名>/`
+
+这种方式数据是 `docs/api` 里最近一次提交的快照。
+
+### 方式二：Actions 定时构建
+
+`.github/workflows/pages.yml` 会在推送、手动触发和每天定时抓取后部署：
+
+- Source 选择 `GitHub Actions`
+- 首次可在 Actions 页面手动运行 `Deploy GitHub Pages`
+- 数据由 Actions 现场抓取；失败时回退到 `fallback/`
+- 抓包地址在线编辑在静态版只读，名称修改只保存在本机
+- 定时任务可能延迟，数据不是实时
+
+### 静态版限制
+
+- 没有 `/api` 动态服务
+- 刷新按钮只能重新读取最新部署的 JSON
+- 抓包地址不能在网页里写回
+- 自定义源、主题、排序仍保存在浏览器 localStorage
+
