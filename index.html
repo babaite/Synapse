@@ -427,9 +427,8 @@ html[data-theme="dark"] .toast { background: #E5E5EA; color: #000000; }
 .scrim {
   position: fixed; inset: 0; z-index: 90;
   background: #000; opacity: 0; pointer-events: none;
-  transition: opacity .3s ease;
 }
-.scrim.show { opacity: .32; }
+.scrim.show { opacity: .26; }
 body.sheet-open .scrim { pointer-events: auto; }
 
 .settings-sheet {
@@ -438,7 +437,7 @@ body.sheet-open .scrim { pointer-events: auto; }
   z-index: 100; display: flex; flex-direction: column;
   background: var(--sheet-bg); color: var(--text);
   border-radius: 24px 24px 0 0;
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.07);
   transform: translate3d(0, 100%, 0);
   will-change: transform;
   overflow: hidden;
@@ -518,6 +517,7 @@ button.settings-row:active { background: var(--fill); }
 .settings-source-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-source.is-active .settings-source-name { color: var(--blue); font-weight: 600; }
 html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter: invert(1); }
+html[data-theme="dark"] .settings-sheet { box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.35); }
 .settings-top-group { margin-top: 12px; }
 .switch-row { cursor: pointer; }
 
@@ -784,7 +784,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">0.9</span>
+          <span class="settings-value" id="appVersion">1.0</span>
         </div>
       </div>
     </div>
@@ -1869,7 +1869,7 @@ let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
 let sourceSortable = null;
-let appVersion = '0.9';
+let appVersion = '1.0';
 
 function readSourceOrder() {
   try {
@@ -2235,7 +2235,7 @@ function applySheetProgress(raw) {
   sheetProgress = p;
   settingsSheet.style.transform = `translate3d(0, ${(1 - p) * 100}%, 0)`;
   headerEl.style.opacity = String(1 - p);
-  settingsScrim.style.opacity = String(0.32 * p);
+  settingsScrim.style.opacity = String(0.26 * p);
 }
 
 function easeOutCubic(t) {
