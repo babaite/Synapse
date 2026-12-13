@@ -40,9 +40,9 @@
   --sheet-card: #FFFFFF;
   --sep: rgba(60, 60, 67, 0.12);
   --switch-off: #D1D1D6;
-  --switch-off-edge: #B8B8BD;
+  --switch-off-edge: #A6A6AB;
   --switch-on: #34C759;
-  --switch-on-edge: #2FC253;
+  --switch-on-edge: #24A947;
   --color-blue: #0088FF;
   
   --rank-1: #FF3B30; --rank-2: #FFCC00; --rank-3: #CD7F32;
@@ -68,9 +68,9 @@ html[data-theme="dark"] {
   --sheet-card: #2C2C2E;
   --sep: rgba(84, 84, 88, 0.5);
   --switch-off: #3A3A3C;
-  --switch-off-edge: #545458;
+  --switch-off-edge: #6C6C70;
   --switch-on: #30D158;
-  --switch-on-edge: #30D158;
+  --switch-on-edge: #27B94B;
   --color-blue: #0A84FF;
   
   --rank-1: #FF453A; --rank-2: #FFD60A; --rank-3: #E59A5C;
@@ -542,14 +542,15 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
               0 0 0 4px color-mix(in srgb, var(--color-blue) 35%, transparent);
 }
 .switch-thumb {
-  position: absolute; top: 2px; left: 2px; width: 36px; height: 22px;
+  position: absolute; top: 1.5px; left: 1.5px; width: 40px; height: 23px;
   box-sizing: border-box; border-radius: 999px; background: #FFFFFF;
-  border: 1.5px solid var(--switch-off-edge);
+  border: 2px solid var(--switch-off-edge);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .22), 0 1px 2px rgba(0, 0, 0, .12);
   transition: transform .2s cubic-bezier(.34, 1.56, .64, 1),
               border-color .2s cubic-bezier(.25, .46, .45, .94);
 }
 .ios-switch[aria-checked="true"] .switch-thumb {
-  transform: translateX(22px);
+  transform: translateX(19px);
   border-color: var(--switch-on-edge);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -570,6 +571,16 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
 .settings-source-tail { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .settings-badge-current { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
 .settings-source { will-change: transform; }
+.source-ghost { opacity: .25; background: var(--fill) !important; }
+.source-chosen { background: var(--fill) !important; }
+.source-fallback {
+  background: var(--sheet-card) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .08) !important;
+  opacity: .98 !important;
+  z-index: 10000 !important;
+}
+.source-fallback .settings-badge-current { background: color-mix(in srgb, var(--blue) 18%, transparent); }
 .settings-plus {
   display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%;
@@ -776,7 +787,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">0.6</span>
+          <span class="settings-value" id="appVersion">0.7</span>
         </div>
       </div>
     </div>
@@ -798,6 +809,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
 </section>
 <div class="page-scrollbar" id="pageScrollbar" aria-hidden="true"><span></span></div>
 
+<script src="assets/Sortable.min.js"></script>
 <script>
 const SOURCE_META = {
   aa: { title: 'Artificial Analysis', digits: 0 },
@@ -1859,7 +1871,8 @@ let sheetAnim = null;
 let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
-let appVersion = '0.6';
+let sourceSortable = null;
+let appVersion = '0.7';
 
 function readSourceOrder() {
   try {
@@ -2264,6 +2277,7 @@ function openSettings() {
   settingsScrollY = window.scrollY;
   resetPages();
   updateSettingsUI();
+  initSourceSortable();
   const wasHidden = settingsSheet.hidden;
   settingsSheet.hidden = false;
   if (wasHidden) applySheetProgress(0);
@@ -2411,6 +2425,35 @@ window.addEventListener('resize', () => {
 settingsRoot.addEventListener('scroll', () => { if (settingsView === 'root') updateSheetScrollbar(true); }, { passive: true });
 subpageScroll.addEventListener('scroll', () => { if (settingsView === 'sub') updateSheetScrollbar(true); }, { passive: true });
 
+function initSourceSortable() {
+  if (sourceSortable || !window.Sortable || !settingsSources) return;
+  sourceSortable = new Sortable(settingsSources, {
+    animation: 220,
+    easing: 'cubic-bezier(.32, .72, 0, 1)',
+    delay: 360,
+    delayOnTouchOnly: false,
+    touchStartThreshold: 6,
+    fallbackTolerance: 4,
+    forceFallback: true,
+    fallbackOnBody: true,
+    draggable: '.settings-source[data-source-kind="builtin"]',
+    ghostClass: 'source-ghost',
+    chosenClass: 'source-chosen',
+    dragClass: 'source-fallback',
+    onStart: () => haptic(12),
+    onMove: evt => {
+      const related = evt.related;
+      return !(related && related.dataset && related.dataset.sourceKind === 'custom');
+    },
+    onEnd: () => {
+      suppressSourceClick = true;
+      setTimeout(() => { suppressSourceClick = false; }, 420);
+      persistSourceOrder();
+      haptic(8);
+    }
+  });
+}
+
 function cancelSort() {
   if (!sortState) return;
   clearTimeout(sortState.timer);
@@ -2425,6 +2468,7 @@ function cancelSort() {
 }
 
 function startSourcePress(event) {
+  if (sourceSortable) return;
   if (!settingsOpen || settingsView !== 'root') return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   const row = event.target.closest('.settings-source[data-source-kind="builtin"]');
