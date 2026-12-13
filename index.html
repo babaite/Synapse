@@ -782,7 +782,7 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">1.8</span>
+          <span class="settings-value" id="appVersion">1.9</span>
         </div>
       </div>
     </div>
@@ -810,12 +810,12 @@ const STATIC_MODE = window.__STATIC_MODE__ === true;
 const API_BASE = STATIC_MODE ? 'api' : '/api';
 
 const SOURCE_META = {
-  aa: { title: 'Artificial Analysis', digits: 0 },
-  oc: { title: 'OpenCompass', digits: 2 },
-  hf: { title: 'Hugging Face', digits: 2 },
-  lmsys: { title: 'LMSYS Arena', digits: 1 },
-  livebench: { title: 'LiveBench', digits: 1 },
-  superclue: { title: 'SuperCLUE', digits: 2 }
+  aa: { title: 'Artificial Analysis', digits: 0, scoreMax: 100 },
+  oc: { title: 'OpenCompass', digits: 2, scoreMax: 100 },
+  hf: { title: 'Hugging Face', digits: 2, scoreMax: 100 },
+  lmsys: { title: 'LMSYS Arena', digits: 1, scoreMax: 1600 },
+  livebench: { title: 'LiveBench', digits: 1, scoreMax: 100 },
+  superclue: { title: 'SuperCLUE', digits: 2, scoreMax: 100 }
 };
 
 const LOGO_PATHS = {
@@ -1178,8 +1178,10 @@ function renderPanel(tab, source, animate = true) {
 
   const items = Array.isArray(source.items) ? source.items : [];
   const digits = Number.isFinite(source.digits) ? source.digits : SOURCE_META[tab].digits;
-  const scores = items.map(x => x.score).filter(x => typeof x === 'number' && Number.isFinite(x));
-  const max = scores.length ? Math.max(...scores) : 1;
+  // The bar uses the source's published full-score scale, not the current top score.
+  const scoreMax = Number.isFinite(source.scoreMax)
+    ? source.scoreMax
+    : (Number.isFinite(SOURCE_META[tab].scoreMax) ? SOURCE_META[tab].scoreMax : 100);
   const virtual = items.length > VIRTUAL_THRESHOLD;
   const expandedRank = EXPANDED.tab === tab ? EXPANDED.rank : null;
 
@@ -1187,7 +1189,7 @@ function renderPanel(tab, source, animate = true) {
   panel.setAttribute('aria-busy', 'false');
 
   if (virtual) {
-    VIRTUAL[tab] = { items, digits, max, windowKey: '' };
+    VIRTUAL[tab] = { items, digits, max: scoreMax, windowKey: '' };
     el.innerHTML = `<div class="vlist" id="vlist-${tab}" style="height:${items.length * ROW_HEIGHT}px"><div class="vwindow" id="vwindow-${tab}"></div></div>`;
     updateVirtual(tab, true);
     if (animate) animateRows(tab);
@@ -1197,7 +1199,7 @@ function renderPanel(tab, source, animate = true) {
   delete VIRTUAL[tab];
   el.innerHTML = items.map((item, index) => {
     const rank = index + 1;
-    return rowHtml(item, rank, digits, max, tab, rank === expandedRank);
+    return rowHtml(item, rank, digits, scoreMax, tab, rank === expandedRank);
   }).join('');
   if (animate) animateRows(tab);
 }
@@ -1705,7 +1707,11 @@ function startRowPress(event) {
   row.classList.add('is-pressing');
   pressState.timer = setTimeout(() => {
     if (!pressState) return;
-    pressState.long = true;
+    const state = pressState;
+    pressState = null;
+    state.row.classList.remove('is-pressing');
+    haptic(12);
+    setExpanded(state.tab, state.rank);
   }, LONG_PRESS_MS);
 }
 
@@ -1873,7 +1879,7 @@ let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
 let sourceSortable = null;
-let appVersion = '1.8';
+let appVersion = '1.9';
 
 function readSourceOrder() {
   try {

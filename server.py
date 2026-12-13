@@ -14,10 +14,12 @@ Routes:
 from __future__ import annotations
 
 import csv
+import gzip
 import io
 import json
 import re
 import threading
+import zlib
 import time
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -430,13 +432,22 @@ class FetchError(RuntimeError):
 
 def _request(url: str, *, headers: dict | None = None, data: bytes | None = None,
              method: str = "GET", timeout: int = 90) -> bytes:
-    h = {"User-Agent": UA, "Accept": "*/*"}
+    h = {"User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "gzip, deflate"}
     if headers:
         h.update(headers)
     req = Request(url, data=data, headers=h, method=method)
     try:
         with urlopen(req, timeout=timeout) as response:
-            return response.read()
+            raw = response.read()
+            encoding = (response.headers.get("Content-Encoding") or "").lower().strip()
+            if encoding == "gzip":
+                raw = gzip.decompress(raw)
+            elif encoding == "deflate":
+                try:
+                    raw = zlib.decompress(raw)
+                except zlib.error:
+                    raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+            return raw
     except HTTPError as exc:
         raise FetchError(f"HTTP {exc.code} from {url.split('?', 1)[0]}") from exc
     except (URLError, TimeoutError, OSError) as exc:
