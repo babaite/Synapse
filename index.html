@@ -85,6 +85,8 @@ body::before {
 }
 
 body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+html, body { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; }
 
 .app { 
   max-width: 640px;
@@ -101,9 +103,8 @@ body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
-  transition: opacity .22s ease, transform .35s cubic-bezier(.32,.72,0,1);
 }
-body.sheet-open .header { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+body.sheet-open .header { pointer-events: none; }
 body.sheet-open { overflow: hidden; }
 
 .icon-btn {
@@ -135,10 +136,9 @@ body.sheet-open { overflow: hidden; }
   transition: transform .45s cubic-bezier(.34,1.56,.64,1), background .15s;
 }
 .quick-btn.is-pressed {
-  transform: scale(.86) translateZ(0);
+  transform: scale(.88) translateZ(0);
   transition: transform .1s ease-out;
 }
-.quick-divider { width: .5px; height: 15px; background: var(--sep); flex: 0 0 .5px; }
 .quick-btn svg.refresh-icon { transition: transform .6s cubic-bezier(0.4, 0, 0.2, 1); }
 .quick-btn.is-spinning svg.refresh-icon { transform: rotate(360deg); }
 
@@ -417,31 +417,22 @@ body.sheet-open .scrim { pointer-events: auto; }
 
 .settings-sheet {
   position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto;
-  width: 100%; max-width: 640px; height: min(88dvh, 820px); max-height: 88dvh;
+  width: 100%; max-width: 640px; height: min(92dvh, 860px); max-height: 92dvh;
   z-index: 100; display: flex; flex-direction: column;
   background: var(--bg-base); color: var(--text);
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -12px 46px rgba(0, 0, 0, 0.20);
   transform: translate3d(0, 100%, 0);
-  transition: transform .42s cubic-bezier(.32, .72, 0, 1);
   will-change: transform;
   overflow: hidden;
   padding-bottom: env(safe-area-inset-bottom);
 }
-.settings-sheet.open { transform: translate3d(0, 0, 0); }
-.settings-sheet.dragging { transition: none; }
 .settings-sheet[hidden] { display: none; }
 .settings-sheet:focus { outline: none; }
-.sheet-grabber {
-  width: 36px; height: 5px; border-radius: 3px;
-  touch-action: none;
-  margin: 8px auto 0; flex: 0 0 auto;
-  background: var(--text-3); opacity: .35;
-}
 .sheet-top {
   flex: 0 0 auto;
   display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
-  padding: 8px 16px 10px;
+  padding: 16px 16px 10px;
   touch-action: none; cursor: grab;
   -webkit-user-select: none; user-select: none;
 }
@@ -456,18 +447,36 @@ body.sheet-open .scrim { pointer-events: auto; }
   transition: transform .45s cubic-bezier(.34,1.56,.64,1);
 }
 .sheet-circle.is-pressed { transform: scale(.88) translateZ(0); transition: transform .1s ease-out; }
-.sheet-scroll {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto;
-  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding: 2px 16px 26px;
+.sheet-pages {
+  flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden;
 }
+.settings-page {
+  position: absolute; inset: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 2px 16px 26px;
+  background: var(--bg-base);
+  scrollbar-width: none;
+  will-change: transform;
+}
+.settings-page::-webkit-scrollbar { width: 0; height: 0; }
+#settingsRoot { z-index: 1; transition: transform .28s cubic-bezier(.32,.72,0,1); }
+#settingsSubpage { z-index: 2; transform: translateX(100%); transition: transform .28s cubic-bezier(.32,.72,0,1); }
 .settings-caption {
   margin: 18px 16px 7px; color: var(--text-3);
   font-size: 12px; font-weight: 500;
 }
 .settings-group {
-  background: var(--sheet-card); border-radius: 16px; overflow: hidden;
+  background: var(--sheet-card); border-radius: 22px; overflow: hidden;
 }
+.settings-add-button {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; height: 54px; margin: 14px 0 0;
+  padding: 0 18px; border: none; border-radius: 22px;
+  background: var(--sheet-card); color: var(--blue);
+  font: inherit; font-size: 16px; font-weight: 500; cursor: pointer;
+}
+.settings-add-button:active { opacity: .75; }
 .settings-row {
   width: 100%; min-height: 48px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
@@ -511,12 +520,14 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
   width: 15px; height: 15px; flex: 0 0 15px;
   color: var(--text-3);
 }
+.settings-source { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.settings-source.is-sorting { background: var(--fill); }
+.settings-group.is-sorting .settings-row { cursor: grabbing; }
 .settings-source-name { flex: 1; min-width: 0; }
 .settings-badge {
   flex: 0 0 auto; padding: 2px 6px; border-radius: 6px;
   background: var(--fill); color: var(--text-3); font-size: 10px; font-weight: 500;
 }
-.settings-add-source .settings-source-name { color: var(--blue); font-weight: 500; }
 .settings-plus {
   display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%;
@@ -548,6 +559,20 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
 .settings-destructive .settings-value { color: var(--rank-1); }
 .settings-page .settings-group:first-of-type { margin-top: 14px; }
 .settings-page .settings-caption:first-child { margin-top: 16px; }
+.page-scrollbar, .sheet-scrollbar {
+  width: 3px; border-radius: 2px; pointer-events: none;
+  opacity: 0; transition: opacity .25s ease; z-index: 70;
+}
+.page-scrollbar { position: fixed; right: 3px; top: 10px; bottom: 10px; }
+.sheet-scrollbar { position: absolute; right: 3px; top: 8px; bottom: 8px; z-index: 5; }
+.page-scrollbar span, .sheet-scrollbar span {
+  position: absolute; left: 0; width: 3px; border-radius: 2px;
+  background: rgba(60, 60, 67, .35);
+}
+html[data-theme="dark"] .page-scrollbar span,
+html[data-theme="dark"] .sheet-scrollbar span { background: rgba(235, 235, 245, .32); }
+.page-scrollbar.visible, .sheet-scrollbar.visible { opacity: 1; }
+body.sheet-open .page-scrollbar { opacity: 0 !important; }
 
 
 @media(max-width:400px) {
@@ -588,7 +613,6 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
           <path d="M21 3v5h-5"></path>
         </svg>
       </button>
-      <span class="quick-divider" aria-hidden="true"></span>
       <button class="quick-btn nav-btn" id="themeBtn" aria-label="切换深浅模式" type="button">
         <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
@@ -637,7 +661,6 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
 
 <div class="scrim" id="settingsScrim" aria-hidden="true"></div>
 <section class="settings-sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1" hidden>
-  <div class="sheet-grabber" aria-hidden="true"></div>
   <div class="sheet-top">
     <button class="sheet-circle" id="settingsBack" type="button" aria-label="返回" hidden>
       <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -652,7 +675,7 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
     </button>
   </div>
 
-  <div class="sheet-scroll">
+  <div class="sheet-pages">
     <div class="settings-page" id="settingsRoot">
       <div class="settings-group settings-top-group">
         <label class="settings-row switch-row">
@@ -666,18 +689,23 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
 
       <div class="settings-caption">榜单源</div>
       <div class="settings-group" id="settingsSources"></div>
+      <button class="settings-add-button" id="addSourceButton" type="button">
+        <span class="settings-plus">+</span>新增源…
+      </button>
 
       <div class="settings-caption">关于</div>
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">0.1</span>
+          <span class="settings-value" id="appVersion">0.2</span>
         </div>
       </div>
     </div>
     <div class="settings-page" id="settingsSubpage" hidden></div>
+    <div class="sheet-scrollbar" id="sheetScrollbar" aria-hidden="true"><span></span></div>
   </div>
 </section>
+<div class="page-scrollbar" id="pageScrollbar" aria-hidden="true"><span></span></div>
 
 <script>
 const SOURCE_META = {
@@ -1632,6 +1660,7 @@ function bindPress(btn) {
 
 const root = document.documentElement;
 const appEl = document.querySelector('.app');
+const headerEl = document.querySelector('.header');
 const themeBtn = document.getElementById('themeBtn');
 const refreshBtn = document.getElementById('refreshBtn');
 const settingsBtn = document.getElementById('settingsBtn');
@@ -1643,9 +1672,11 @@ const settingsRoot = document.getElementById('settingsRoot');
 const settingsSubpage = document.getElementById('settingsSubpage');
 const settingsTitle = document.getElementById('settingsTitle');
 const settingsSources = document.getElementById('settingsSources');
+const addSourceButton = document.getElementById('addSourceButton');
 const followSystem = document.getElementById('followSystem');
 const appVersionEl = document.getElementById('appVersion');
-const sheetScroll = settingsSheet.querySelector('.sheet-scroll');
+const pageScrollbar = document.getElementById('pageScrollbar');
+const sheetScrollbar = document.getElementById('sheetScrollbar');
 const CHEVRON = '<svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
 bindPress(themeBtn);
@@ -1653,6 +1684,12 @@ bindPress(refreshBtn);
 bindPress(settingsBtn);
 bindPress(settingsBack);
 bindPress(settingsClose);
+
+function haptic(ms = 10) {
+  if (navigator.vibrate) {
+    try { navigator.vibrate(ms); } catch (e) {}
+  }
+}
 
 function setT(t) {
   root.setAttribute('data-theme', t);
@@ -1684,6 +1721,7 @@ function applyThemeMode(mode) {
 
 if (followSystem) {
   followSystem.addEventListener('change', () => {
+    haptic(10);
     if (followSystem.checked) applyThemeMode('system');
     else applyThemeMode(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
   });
@@ -1697,12 +1735,31 @@ themeMedia.addEventListener('change', () => {
   if (themeMode === 'system') setT(themeMedia.matches ? 'dark' : 'light');
 });
 
+const DEFAULT_ORDER = Object.keys(SOURCE_META);
+let sourceOrder = readSourceOrder();
+let customSources = readCustomSources();
+let sourceOverrides = readSourceOverrides();
 let settingsOpen = false;
 let settingsScrollY = 0;
-let settingsHideTimer = 0;
 let settingsView = 'root';
-let dragState = null;
-let appVersion = '0.1';
+let sheetProgress = 0;
+let sheetAnim = null;
+let pageTimer = 0;
+let suppressSourceClick = false;
+let sortState = null;
+let appVersion = '0.2';
+
+function readSourceOrder() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('lg-source-order') || '[]');
+    if (!Array.isArray(parsed)) return DEFAULT_ORDER.slice();
+    const valid = parsed.filter((tab, index) => DEFAULT_ORDER.includes(tab) && parsed.indexOf(tab) === index);
+    DEFAULT_ORDER.forEach(tab => { if (!valid.includes(tab)) valid.push(tab); });
+    return valid;
+  } catch (e) {
+    return DEFAULT_ORDER.slice();
+  }
+}
 
 function readCustomSources() {
   try {
@@ -1715,20 +1772,47 @@ function readCustomSources() {
   }
 }
 
-let customSources = readCustomSources();
-
 function saveCustomSources() {
   try { localStorage.setItem('lg-custom-sources', JSON.stringify(customSources)); } catch (e) {}
 }
 
-function setSheetView(view, title) {
-  settingsView = view;
-  settingsRoot.hidden = view !== 'root';
-  settingsSubpage.hidden = view === 'root';
-  settingsBack.hidden = view === 'root';
-  settingsTitle.textContent = title || '设置';
-  if (sheetScroll) sheetScroll.scrollTop = 0;
-  if (!settingsSubpage.hidden) settingsSubpage.scrollTop = 0;
+function readSourceOverrides() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('lg-source-overrides') || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function getSourceName(tab) {
+  return (sourceOverrides[tab] && sourceOverrides[tab].name) || SOURCE_META[tab].title;
+}
+
+function getSourceUrl(tab) {
+  return (sourceOverrides[tab] && sourceOverrides[tab].url) || (DATA[tab] && DATA[tab].url) || '';
+}
+
+function applySourceOverrides() {
+  Object.keys(sourceOverrides).forEach(tab => {
+    if (!SOURCE_META[tab]) return;
+    const override = sourceOverrides[tab];
+    if (!override || typeof override !== 'object') return;
+    if (typeof override.name === 'string' && override.name.trim()) {
+      SOURCE_META[tab].title = override.name.trim();
+      const label = document.querySelector(`.tab[data-tab="${tab}"] span`);
+      if (label) label.textContent = override.name.trim();
+    }
+  });
+}
+
+function applyTabOrder() {
+  const seg = document.getElementById('segScroll');
+  if (!seg) return;
+  sourceOrder.forEach(tab => {
+    const button = seg.querySelector(`.tab[data-tab="${tab}"]`);
+    if (button) seg.appendChild(button);
+  });
 }
 
 function updateSettingsUI() {
@@ -1736,14 +1820,14 @@ function updateSettingsUI() {
   if (appVersionEl) appVersionEl.textContent = appVersion;
   if (!settingsSources) return;
   const rows = [];
-  Object.keys(SOURCE_META).forEach(tab => {
+  sourceOrder.forEach(tab => {
     if (tab === activeTab) return;
     const source = SOURCE_META[tab];
     const tabImage = document.querySelector(`.tab[data-tab="${tab}"] img`);
     const invert = tabImage && tabImage.classList.contains('tab-logo-invert') ? ' settings-logo-invert' : '';
     const logo = tabImage ? `<img class="${invert.trim()}" src="${tabImage.src}" alt="">` : '';
     rows.push(`<button class="settings-row settings-source" type="button" data-source-kind="builtin" data-source-tab="${tab}">
-      <span class="settings-source-name">${logo}<span>${esc(source.title)}</span></span>
+      <span class="settings-source-name">${logo}<span>${esc(getSourceName(tab))}</span></span>
       ${CHEVRON}
     </button>`);
   });
@@ -1753,11 +1837,70 @@ function updateSettingsUI() {
       ${CHEVRON}
     </button>`);
   });
-  rows.push(`<button class="settings-row settings-add-source" type="button" data-action="add-source">
-    <span class="settings-source-name"><span class="settings-plus">+</span><span>新增源</span></span>
-    ${CHEVRON}
-  </button>`);
   settingsSources.innerHTML = rows.join('');
+}
+
+function resetPages() {
+  clearTimeout(pageTimer);
+  settingsView = 'root';
+  settingsRoot.hidden = false;
+  settingsSubpage.hidden = true;
+  settingsSubpage.innerHTML = '';
+  settingsSubpage.style.transition = 'none';
+  settingsSubpage.style.transform = '';
+  settingsRoot.style.transition = 'none';
+  settingsRoot.style.transform = '';
+  settingsRoot.inert = false;
+  settingsBack.hidden = true;
+  settingsTitle.textContent = '设置';
+  settingsRoot.scrollTop = 0;
+  hideBar(sheetScrollbar);
+  requestAnimationFrame(() => {
+    settingsSubpage.style.transition = '';
+    settingsRoot.style.transition = '';
+  });
+}
+
+function animateToSubpage(titleText) {
+  if (settingsView === 'sub') {
+    settingsTitle.textContent = titleText;
+    settingsSubpage.scrollTop = 0;
+    hideBar(sheetScrollbar);
+    return;
+  }
+  settingsView = 'sub';
+  settingsSubpage.hidden = false;
+  settingsSubpage.style.transition = 'none';
+  settingsSubpage.style.transform = 'translateX(100%)';
+  settingsRoot.style.transition = 'none';
+  settingsRoot.style.transform = 'translateX(0)';
+  void settingsSubpage.offsetHeight;
+  settingsSubpage.style.transition = '';
+  settingsRoot.style.transition = '';
+  settingsSubpage.style.transform = 'translateX(0)';
+  settingsRoot.style.transform = 'translateX(-20px)';
+  settingsSubpage.scrollTop = 0;
+  settingsBack.hidden = false;
+  settingsTitle.textContent = titleText;
+  settingsRoot.inert = true;
+  hideBar(sheetScrollbar);
+}
+
+function goBackToRoot() {
+  if (settingsView !== 'sub') return;
+  settingsView = 'root';
+  settingsBack.hidden = true;
+  settingsTitle.textContent = '设置';
+  settingsRoot.inert = false;
+  settingsSubpage.style.transform = 'translateX(100%)';
+  settingsRoot.style.transform = 'translateX(0)';
+  hideBar(sheetScrollbar);
+  clearTimeout(pageTimer);
+  pageTimer = setTimeout(() => {
+    if (settingsView !== 'root') return;
+    settingsSubpage.hidden = true;
+    settingsSubpage.innerHTML = '';
+  }, 300);
 }
 
 function renderBuiltinSourcePage(tab) {
@@ -1767,11 +1910,17 @@ function renderBuiltinSourcePage(tab) {
   const count = INFLIGHT[tab]
     ? '加载中…'
     : (data && Array.isArray(data.items) ? `${data.items.length} 条` : '未加载');
-  const url = data && data.url ? data.url : '';
+  const url = getSourceUrl(tab);
   settingsSubpage.dataset.pageKind = 'builtin';
   settingsSubpage.dataset.sourceTab = tab;
   settingsSubpage.innerHTML = `
     <div class="settings-group">
+      <label class="settings-field"><span>名称</span><input id="builtinEditName" maxlength="40" value="${esc(getSourceName(tab))}"></label>
+      <label class="settings-field"><span>网址</span><input id="builtinEditUrl" type="url" inputmode="url" value="${esc(url)}" placeholder="https://"></label>
+    </div>
+    <p class="settings-note">修改只影响本机显示名称和打开地址，数据抓取仍使用内置接口。</p>
+    <button class="settings-primary" type="button" data-page-action="save-builtin-edit">保存修改</button>
+    <div class="settings-group settings-actions-group">
       <button class="settings-row" type="button" data-page-action="switch">
         <span>切换到该榜单</span>${CHEVRON}
       </button>
@@ -1787,13 +1936,13 @@ function renderBuiltinSourcePage(tab) {
         <span>打开数据源</span>${CHEVRON}
       </a>` : ''}
     </div>`;
-  setSheetView('source', source.title);
+  animateToSubpage(getSourceName(tab));
 }
 
 function renderCustomSourcePage(id) {
   const source = customSources.find(item => item.id === id);
   if (!source) {
-    setSheetView('root', '设置');
+    goBackToRoot();
     updateSettingsUI();
     return;
   }
@@ -1801,15 +1950,17 @@ function renderCustomSourcePage(id) {
   settingsSubpage.dataset.sourceId = id;
   settingsSubpage.innerHTML = `
     <div class="settings-group">
-      <a class="settings-row" href="${esc(source.url)}" target="_blank" rel="noopener">
-        <span>打开网站</span>${CHEVRON}
-      </a>
+      <label class="settings-field"><span>名称</span><input id="customEditName" maxlength="40" value="${esc(source.name)}"></label>
+      <label class="settings-field"><span>网址</span><input id="customEditUrl" type="url" inputmode="url" value="${esc(source.url)}"></label>
+    </div>
+    <button class="settings-primary" type="button" data-page-action="save-custom-edit">保存修改</button>
+    <div class="settings-group settings-danger-group">
       <button class="settings-row settings-destructive" type="button" data-page-action="delete-custom">
         <span>删除源</span>
       </button>
     </div>
-    <p class="settings-note">${esc(source.url)}</p>`;
-  setSheetView('source', source.name);
+    <p class="settings-note">自定义源仅保存在本机，不参与排行榜抓取。</p>`;
+  animateToSubpage(source.name);
 }
 
 function renderAddSourcePage() {
@@ -1821,15 +1972,25 @@ function renderAddSourcePage() {
     </div>
     <button class="settings-primary" type="button" data-page-action="save-custom">添加源</button>
     <p class="settings-note">自定义源仅保存在本机，用于快速打开对应网页，不参与排行榜抓取。</p>`;
-  setSheetView('add', '新增源');
-  const nameInput = document.getElementById('customSourceName');
-  if (nameInput) setTimeout(() => nameInput.focus({ preventScroll: true }), 80);
+  animateToSubpage('新增源');
 }
 
+function validSourceUrl(value) {
+  let raw = String(value || '').trim();
+  if (!raw) return '';
+  if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+  try {
+    const url = new URL(raw);
+    return (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+settingsSources.addEventListener('contextmenu', event => event.preventDefault());
 settingsSources.addEventListener('click', event => {
-  const add = event.target.closest('[data-action="add-source"]');
-  if (add) {
-    renderAddSourcePage();
+  if (suppressSourceClick) {
+    suppressSourceClick = false;
     return;
   }
   const row = event.target.closest('[data-source-kind]');
@@ -1837,6 +1998,8 @@ settingsSources.addEventListener('click', event => {
   if (row.dataset.sourceKind === 'builtin') renderBuiltinSourcePage(row.dataset.sourceTab);
   else renderCustomSourcePage(row.dataset.sourceId);
 });
+
+addSourceButton.addEventListener('click', renderAddSourcePage);
 
 settingsSubpage.addEventListener('click', async event => {
   const actionEl = event.target.closest('[data-page-action]');
@@ -1861,39 +2024,82 @@ settingsSubpage.addEventListener('click', async event => {
     } catch (error) {
       // loadSource already surfaced the error.
     }
-    if (settingsOpen && settingsView === 'source' && settingsSubpage.dataset.pageKind === 'builtin') {
+    if (settingsOpen && settingsView === 'sub' && settingsSubpage.dataset.pageKind === 'builtin') {
       renderBuiltinSourcePage(tab);
     }
+    return;
+  }
+  if (action === 'save-builtin-edit') {
+    const tab = settingsSubpage.dataset.sourceTab;
+    if (!tab || !SOURCE_META[tab]) return;
+    const nameInput = document.getElementById('builtinEditName');
+    const urlInput = document.getElementById('builtinEditUrl');
+    const name = nameInput ? nameInput.value.trim() : '';
+    const rawUrl = urlInput ? urlInput.value.trim() : '';
+    if (!name) {
+      showToast('请填写名称');
+      return;
+    }
+    let url = '';
+    if (rawUrl) {
+      url = validSourceUrl(rawUrl);
+      if (!url) {
+        showToast('网址格式不正确');
+        return;
+      }
+    }
+    if (!sourceOverrides[tab] || typeof sourceOverrides[tab] !== 'object') sourceOverrides[tab] = {};
+    sourceOverrides[tab].name = name;
+    if (url) sourceOverrides[tab].url = url;
+    else delete sourceOverrides[tab].url;
+    try { localStorage.setItem('lg-source-overrides', JSON.stringify(sourceOverrides)); } catch (e) {}
+    applySourceOverrides();
+    updateSettingsUI();
+    renderBuiltinSourcePage(tab);
+    showToast('已保存修改');
     return;
   }
   if (action === 'delete-custom') {
     const id = settingsSubpage.dataset.sourceId;
     customSources = customSources.filter(item => item.id !== id);
     saveCustomSources();
-    setSheetView('root', '设置');
+    goBackToRoot();
     updateSettingsUI();
     showToast('已删除该源');
+    return;
+  }
+  if (action === 'save-custom-edit') {
+    const id = settingsSubpage.dataset.sourceId;
+    const source = customSources.find(item => item.id === id);
+    if (!source) return;
+    const nameInput = document.getElementById('customEditName');
+    const urlInput = document.getElementById('customEditUrl');
+    const name = nameInput ? nameInput.value.trim() : '';
+    const url = validSourceUrl(urlInput ? urlInput.value : '');
+    if (!name || !url) {
+      showToast('请填写名称和有效网址');
+      return;
+    }
+    source.name = name;
+    source.url = url;
+    saveCustomSources();
+    goBackToRoot();
+    updateSettingsUI();
+    showToast('已保存修改');
     return;
   }
   if (action === 'save-custom') {
     const nameInput = document.getElementById('customSourceName');
     const urlInput = document.getElementById('customSourceUrl');
     const name = nameInput ? nameInput.value.trim() : '';
-    let rawUrl = urlInput ? urlInput.value.trim() : '';
-    if (!name || !rawUrl) {
-      showToast('请填写名称和网址');
+    const url = validSourceUrl(urlInput ? urlInput.value : '');
+    if (!name || !url) {
+      showToast('请填写名称和有效网址');
       return;
     }
-    if (!/^https?:\/\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
-    let parsedUrl = null;
-    try { parsedUrl = new URL(rawUrl); } catch (e) {}
-    if (!parsedUrl || (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:')) {
-      showToast('网址格式不正确');
-      return;
-    }
-    customSources.push({ id: 'custom-' + Date.now().toString(36), name, url: parsedUrl.href });
+    customSources.push({ id: 'custom-' + Date.now().toString(36), name, url });
     saveCustomSources();
-    setSheetView('root', '设置');
+    goBackToRoot();
     updateSettingsUI();
     showToast('已添加源');
   }
@@ -1914,134 +2120,282 @@ async function refreshActiveSource() {
 
 refreshBtn.addEventListener('click', refreshActiveSource);
 
+function applySheetProgress(raw) {
+  const p = Math.max(0, Math.min(1, raw));
+  sheetProgress = p;
+  settingsSheet.style.transform = `translate3d(0, ${(1 - p) * 100}%, 0)`;
+  headerEl.style.opacity = String(1 - p);
+  settingsScrim.style.opacity = String(0.32 * p);
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function animateSheetTo(target, done) {
+  if (sheetAnim) cancelAnimationFrame(sheetAnim.raf);
+  const from = sheetProgress;
+  if (Math.abs(from - target) < 0.001) {
+    applySheetProgress(target);
+    if (done) done();
+    return;
+  }
+  const token = { raf: 0 };
+  sheetAnim = token;
+  const start = performance.now();
+  const duration = 360;
+  const frame = now => {
+    if (sheetAnim !== token) return;
+    const t = Math.min(1, (now - start) / duration);
+    applySheetProgress(from + (target - from) * easeOutCubic(t));
+    if (t >= 1) {
+      sheetAnim = null;
+      if (done) done();
+      return;
+    }
+    token.raf = requestAnimationFrame(frame);
+  };
+  token.raf = requestAnimationFrame(frame);
+}
+
 function openSettings() {
   if (settingsOpen) return;
-  clearTimeout(settingsHideTimer);
   settingsOpen = true;
   settingsScrollY = window.scrollY;
-  setSheetView('root', '设置');
+  resetPages();
   updateSettingsUI();
   const wasHidden = settingsSheet.hidden;
   settingsSheet.hidden = false;
-  settingsSheet.classList.remove('dragging');
-  settingsSheet.style.transform = '';
-  if (wasHidden) void settingsSheet.offsetHeight;
-  settingsSheet.classList.add('open');
-  settingsScrim.classList.add('show');
-  settingsScrim.style.opacity = '';
+  if (wasHidden) applySheetProgress(0);
   document.body.classList.add('sheet-open');
   appEl.setAttribute('aria-hidden', 'true');
   appEl.setAttribute('inert', '');
+  hideBar(sheetScrollbar);
+  animateSheetTo(1);
   requestAnimationFrame(() => { if (settingsOpen) settingsSheet.focus({ preventScroll: true }); });
 }
 
 function closeSettings() {
   if (!settingsOpen) return;
   settingsOpen = false;
-  clearTimeout(settingsHideTimer);
-  settingsSheet.classList.remove('open', 'dragging');
-  settingsSheet.style.transform = '';
-  settingsScrim.classList.remove('show');
-  settingsScrim.style.opacity = '';
-  settingsHideTimer = setTimeout(() => {
+  cancelSort();
+  hideBar(sheetScrollbar);
+  animateSheetTo(0, () => {
     if (settingsOpen) return;
     settingsSheet.hidden = true;
-    settingsSheet.classList.remove('open', 'dragging');
-    settingsSheet.style.transform = '';
+    applySheetProgress(0);
+    settingsSheet.style.transform = 'translate3d(0, 100%, 0)';
     appEl.removeAttribute('inert');
     appEl.removeAttribute('aria-hidden');
     document.body.classList.remove('sheet-open');
-    setSheetView('root', '设置');
+    resetPages();
     settingsBtn.focus({ preventScroll: true });
     window.scrollTo(0, settingsScrollY);
-  }, 440);
+  });
 }
 
 settingsBtn.addEventListener('click', openSettings);
 settingsClose.addEventListener('click', closeSettings);
 settingsScrim.addEventListener('click', closeSettings);
-settingsBack.addEventListener('click', () => {
-  if (settingsView !== 'root') {
-    setSheetView('root', '设置');
-    updateSettingsUI();
-  }
-});
+settingsBack.addEventListener('click', goBackToRoot);
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !settingsOpen) return;
-  if (settingsView !== 'root') {
-    setSheetView('root', '设置');
-    updateSettingsUI();
-  } else {
-    closeSettings();
-  }
+  if (settingsView === 'sub') goBackToRoot();
+  else closeSettings();
 });
 
-settingsSheet.addEventListener('pointerdown', event => {
+function startSheetDrag(event) {
   if (!settingsOpen) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   if (event.target.closest('button, a, input, label')) return;
-  if (!event.target.closest('.sheet-top, .sheet-grabber')) return;
-  let baseY = 0;
-  const transform = getComputedStyle(settingsSheet).transform;
-  if (transform && transform !== 'none') {
-    try { baseY = new DOMMatrixReadOnly(transform).m42 || 0; } catch (e) { baseY = 0; }
+  if (!event.target.closest('.sheet-top')) return;
+  if (sheetAnim) {
+    cancelAnimationFrame(sheetAnim.raf);
+    sheetAnim = null;
   }
-  dragState = {
-    pointerId: event.pointerId,
-    startY: event.clientY,
-    baseY,
-    y: baseY,
-    lastY: event.clientY,
-    lastT: performance.now(),
-    velocity: 0
-  };
+  const height = settingsSheet.offsetHeight || 1;
+  const startY = event.clientY;
+  const startProgress = sheetProgress;
   settingsSheet.classList.add('dragging');
-  try { settingsSheet.setPointerCapture(event.pointerId); } catch (e) {}
-  event.preventDefault();
-});
+  let lastY = startY;
+  let lastT = performance.now();
+  let velocity = 0;
+  let currentY = (1 - startProgress) * height;
 
-settingsSheet.addEventListener('pointermove', event => {
-  if (!dragState || event.pointerId !== dragState.pointerId) return;
-  const sheetH = settingsSheet.offsetHeight || 1;
-  let y = dragState.baseY + event.clientY - dragState.startY;
-  if (y < 0) y = 0;
-  y = Math.min(y, sheetH);
-  dragState.y = y;
-  settingsSheet.style.transform = `translate3d(0, ${y}px, 0)`;
-  const progress = Math.max(0, 1 - y / sheetH);
-  settingsScrim.style.opacity = `${0.32 * (0.32 + 0.68 * progress)}`;
-  const now = performance.now();
-  const dt = now - dragState.lastT;
-  if (dt > 0) dragState.velocity = (event.clientY - dragState.lastY) / dt;
-  dragState.lastY = event.clientY;
-  dragState.lastT = now;
+  const move = ev => {
+    if (ev.pointerId !== event.pointerId) return;
+    const dy = ev.clientY - startY;
+    currentY = Math.max(0, Math.min(height, (1 - startProgress) * height + dy));
+    applySheetProgress(1 - currentY / height);
+    const now = performance.now();
+    const dt = now - lastT;
+    if (dt > 0) velocity = (ev.clientY - lastY) / dt;
+    lastY = ev.clientY;
+    lastT = now;
+    ev.preventDefault();
+  };
+  const up = ev => {
+    if (ev.pointerId !== event.pointerId) return;
+    settingsSheet.classList.remove('dragging');
+    settingsSheet.removeEventListener('pointermove', move);
+    settingsSheet.removeEventListener('pointerup', up);
+    settingsSheet.removeEventListener('pointercancel', up);
+    if (ev.type === 'pointercancel') {
+      animateSheetTo(1);
+      return;
+    }
+    const shouldClose = currentY > Math.min(150, height * 0.22) || (currentY > 48 && velocity > 0.5);
+    if (shouldClose) closeSettings();
+    else animateSheetTo(1);
+  };
+  settingsSheet.setPointerCapture?.(event.pointerId);
+  settingsSheet.addEventListener('pointermove', move);
+  settingsSheet.addEventListener('pointerup', up);
+  settingsSheet.addEventListener('pointercancel', up);
   event.preventDefault();
-});
+}
 
-function endSheetDrag(event) {
-  if (!dragState || event.pointerId !== dragState.pointerId) return;
-  const info = dragState;
-  dragState = null;
-  settingsSheet.classList.remove('dragging');
-  try { settingsSheet.releasePointerCapture(event.pointerId); } catch (e) {}
-  settingsScrim.style.opacity = '';
-  if (event.type === 'pointercancel') {
-    settingsSheet.style.transform = '';
+settingsSheet.addEventListener('pointerdown', startSheetDrag);
+
+function updateScrollBar(bar, scrollTop, scrollHeight, clientHeight, show) {
+  if (!bar) return;
+  const track = bar.offsetHeight;
+  if (!track || scrollHeight <= clientHeight + 1) {
+    bar.classList.remove('visible');
     return;
   }
-  const sheetH = settingsSheet.offsetHeight || 1;
-  const shouldClose = info.y > Math.min(180, sheetH * 0.28) ||
-    (info.y > 48 && info.velocity > 0.65);
-  if (shouldClose) {
-    closeSettings();
-  } else {
-    settingsSheet.style.transform = '';
+  const thumb = bar.firstElementChild;
+  const thumbHeight = Math.max(28, track * clientHeight / scrollHeight);
+  const maxScroll = Math.max(1, scrollHeight - clientHeight);
+  const top = Math.max(0, Math.min(track - thumbHeight, (scrollTop / maxScroll) * (track - thumbHeight)));
+  thumb.style.height = `${thumbHeight}px`;
+  thumb.style.top = `${top}px`;
+  if (show) {
+    bar.classList.add('visible');
+    clearTimeout(bar._hideTimer);
+    bar._hideTimer = setTimeout(() => bar.classList.remove('visible'), 700);
   }
 }
-settingsSheet.addEventListener('pointerup', endSheetDrag);
-settingsSheet.addEventListener('pointercancel', endSheetDrag);
 
-loadVersion();
+function hideBar(bar) {
+  if (!bar) return;
+  clearTimeout(bar._hideTimer);
+  bar.classList.remove('visible');
+}
+
+function updatePageScrollbar() {
+  const doc = document.documentElement;
+  updateScrollBar(pageScrollbar, window.scrollY, doc.scrollHeight, window.innerHeight, true);
+}
+
+function activeSettingsPage() {
+  return settingsView === 'root' ? settingsRoot : settingsSubpage;
+}
+
+function updateSheetScrollbar(show) {
+  const page = activeSettingsPage();
+  if (!settingsOpen || !page) return;
+  updateScrollBar(sheetScrollbar, page.scrollTop, page.scrollHeight, page.clientHeight, show);
+}
+
+window.addEventListener('scroll', updatePageScrollbar, { passive: true });
+window.addEventListener('resize', () => {
+  hideBar(sheetScrollbar);
+  hideBar(pageScrollbar);
+}, { passive: true });
+settingsRoot.addEventListener('scroll', () => { if (settingsView === 'root') updateSheetScrollbar(true); }, { passive: true });
+settingsSubpage.addEventListener('scroll', () => { if (settingsView === 'sub') updateSheetScrollbar(true); }, { passive: true });
+
+function cancelSort() {
+  if (!sortState) return;
+  clearTimeout(sortState.timer);
+  sortState.row.classList.remove('is-sorting');
+  settingsSources.classList.remove('is-sorting');
+  settingsSources.style.touchAction = '';
+  sortState = null;
+}
+
+function startSourcePress(event) {
+  if (!settingsOpen || settingsView !== 'root') return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  const row = event.target.closest('.settings-source[data-source-kind="builtin"]');
+  if (!row) return;
+  cancelSort();
+  sortState = {
+    row,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    active: false,
+    timer: setTimeout(() => {
+      if (!sortState) return;
+      sortState.active = true;
+      row.classList.add('is-sorting');
+      settingsSources.classList.add('is-sorting');
+      settingsSources.style.touchAction = 'none';
+      haptic(12);
+    }, 420)
+  };
+}
+
+function moveSourcePress(event) {
+  if (!sortState || event.pointerId !== sortState.pointerId) return;
+  if (!sortState.active) {
+    if (Math.abs(event.clientX - sortState.startX) > 8 || Math.abs(event.clientY - sortState.startY) > 8) {
+      cancelSort();
+    }
+    return;
+  }
+  event.preventDefault();
+  const rows = [...settingsSources.querySelectorAll('.settings-source[data-source-kind="builtin"]')];
+  let target = null;
+  for (const row of rows) {
+    if (row === sortState.row) continue;
+    const rect = row.getBoundingClientRect();
+    if (event.clientY < rect.top + rect.height / 2) {
+      target = row;
+      break;
+    }
+  }
+  const firstCustom = settingsSources.querySelector('[data-source-kind="custom"]');
+  if (target) settingsSources.insertBefore(sortState.row, target);
+  else settingsSources.insertBefore(sortState.row, firstCustom || null);
+  updateSheetScrollbar(false);
+}
+
+function persistSourceOrder() {
+  const visible = [...settingsSources.querySelectorAll('.settings-source[data-source-kind="builtin"]')]
+    .map(row => row.dataset.sourceTab);
+  const activeIndex = sourceOrder.indexOf(activeTab);
+  const next = visible.filter(tab => tab !== activeTab);
+  if (activeIndex >= 0) next.splice(activeIndex, 0, activeTab);
+  else next.unshift(activeTab);
+  sourceOrder = next;
+  try { localStorage.setItem('lg-source-order', JSON.stringify(next)); } catch (e) {}
+  applyTabOrder();
+  updateSettingsUI();
+}
+
+function endSourcePress(event) {
+  if (!sortState || event.pointerId !== sortState.pointerId) return;
+  const wasActive = sortState.active;
+  clearTimeout(sortState.timer);
+  if (wasActive) {
+    suppressSourceClick = true;
+    setTimeout(() => { suppressSourceClick = false; }, 350);
+    persistSourceOrder();
+  }
+  sortState.row.classList.remove('is-sorting');
+  settingsSources.classList.remove('is-sorting');
+  settingsSources.style.touchAction = '';
+  sortState = null;
+}
+
+document.addEventListener('pointerdown', startSourcePress);
+document.addEventListener('pointermove', moveSourcePress, { passive: false });
+document.addEventListener('pointerup', endSourcePress);
+document.addEventListener('pointercancel', endSourcePress);
+
 function loadVersion() {
   fetch('/VERSION', { cache: 'no-store' })
     .then(response => response.ok ? response.text() : '')
@@ -2055,6 +2409,9 @@ function loadVersion() {
     .catch(() => {});
 }
 
+applySourceOverrides();
+applyTabOrder();
+loadVersion();
 applyThemeMode(themeMode);
 
 window.addEventListener('scroll', () => {
