@@ -80,6 +80,76 @@ SOURCES = {
     },
 }
 
+# Captured data endpoints. Overrides are stored locally so a user can point a
+# built-in source at a mirror or a compatible captured endpoint.
+DEFAULT_ENDPOINTS = {
+    "aa": "https://artificialanalysis.ai/leaderboards/models",
+    "oc": "",
+    "hf": "https://hf-mirror.com/datasets/open-llm-leaderboard/contents/resolve/main/data/train-00000-of-00001.parquet",
+    "lmsys": "https://hf-mirror.com/datasets/lmarena-ai/leaderboard-dataset/resolve/main/text/latest-00000-of-00001.parquet",
+    "livebench": "",
+    "superclue": "",
+}
+ENDPOINT_CONFIG_PATH = CACHE_DIR / "source-endpoints.json"
+_ENDPOINT_LOCK = threading.Lock()
+
+
+def _load_endpoint_config() -> dict:
+    try:
+        data = json.loads(ENDPOINT_CONFIG_PATH.read_text("utf-8"))
+        if isinstance(data, dict):
+            data.setdefault("overrides", {})
+            data.setdefault("last", {})
+            return data
+    except Exception:
+        pass
+    return {"overrides": {}, "last": {}}
+
+
+def _save_endpoint_config(config: dict) -> None:
+    ENDPOINT_CONFIG_PATH.write_text(
+        json.dumps(config, ensure_ascii=False, indent=2), "utf-8"
+    )
+
+
+def _endpoint_override(key: str) -> str:
+    with _ENDPOINT_LOCK:
+        value = _load_endpoint_config().get("overrides", {}).get(key, "")
+        return value.strip() if isinstance(value, str) else ""
+
+
+def _record_endpoint(key: str, endpoint: str) -> None:
+    endpoint = (endpoint or "").strip()
+    if not endpoint:
+        return
+    with _ENDPOINT_LOCK:
+        config = _load_endpoint_config()
+        config.setdefault("last", {})[key] = endpoint
+        _save_endpoint_config(config)
+
+
+def _source_config_payload() -> dict:
+    config = _load_endpoint_config()
+    overrides = config.get("overrides", {})
+    last = config.get("last", {})
+    sources = {}
+    for key, meta in SOURCES.items():
+        cached = _read_cache(key) or _read_fallback(key) or {}
+        endpoint = (
+            (overrides.get(key) or "").strip()
+            or (last.get(key) or "").strip()
+            or (cached.get("endpoint") or "").strip()
+            or DEFAULT_ENDPOINTS.get(key, "")
+        )
+        sources[key] = {
+            "title": meta["title"],
+            "endpoint": endpoint,
+            "override": (overrides.get(key) or "").strip(),
+            "defaultEndpoint": DEFAULT_ENDPOINTS.get(key, ""),
+        }
+    return {"sources": sources}
+
+
 # Normalize organizations coming from different leaderboards into a small set
 # of logo keys used by the front end.
 VENDOR_ALIASES = {
@@ -484,23 +554,31 @@ def fetch_aa():
     """Artificial Analysis LLM leaderboard (Intelligence Index)."""
     raw = None
     errors = []
-    jina_urls = [
-        "https://r.jina.ai/https://artificialanalysis.ai/leaderboards/models",
-        "https://r.jina.ai/http://artificialanalysis.ai/leaderboards/models",
-    ]
-    for url in jina_urls:
+    override = _endpoint_override("aa")
+    endpoint = override or DEFAULT_ENDPOINTS["aa"]
+    if override:
         try:
-            raw = _request(url, headers={"X-Return-Format": "html"}, timeout=120)
-            break
+            raw = _request(endpoint, timeout=90)
         except FetchError as exc:
             errors.append(str(exc))
-    if raw is None:
-        # Some mainland networks can reach the site directly even when the
-        # reader proxy is unavailable.
-        try:
-            raw = _request("https://artificialanalysis.ai/leaderboards/models", timeout=60)
-        except FetchError as exc:
-            errors.append(str(exc))
+    else:
+        jina_urls = [
+            "https://r.jina.ai/https://artificialanalysis.ai/leaderboards/models",
+            "https://r.jina.ai/http://artificialanalysis.ai/leaderboards/models",
+        ]
+        for url in jina_urls:
+            try:
+                raw = _request(url, headers={"X-Return-Format": "html"}, timeout=120)
+                break
+            except FetchError as exc:
+                errors.append(str(exc))
+        if raw is None:
+            # Some mainland networks can reach the site directly even when the
+            # reader proxy is unavailable.
+            try:
+                raw = _request(endpoint, timeout=60)
+            except FetchError as exc:
+                errors.append(str(exc))
     if raw is None:
         raise FetchError("；".join(errors[-2:]) or "Artificial Analysis 不可访问")
 
@@ -528,28 +606,39 @@ def fetch_aa():
         items.append(_item(name, org, score, details=details))
     if not items:
         raise FetchError("Artificial Analysis 表格解析为空")
+    _record_endpoint("aa", endpoint)
     return {
         **SOURCES["aa"],
         "items": _sort_items(items),
         "count": len(items),
         "updatedAt": datetime.now().strftime("%Y-%m-%d"),
+        "endpoint": endpoint,
     }
 
 
 def fetch_oc():
     """OpenCompass official self-built LLM leaderboard."""
-    months = _request_json(
-        "https://rank.opencompass.org.cn/gw/opencompass-be/api/v1/rank/listRankTableAvailableMonths",
-        data={"rankingType": 0, "benchmarkType": 1},
-        headers={"Origin": "https://rank.opencompass.org.cn",
-                 "Referer": "https://rank.opencompass.org.cn/"},
-    )
-    entries = months.get("data") or []
-    if not entries:
-        raise FetchError("OpenCompass 没有返回可用月份")
-    latest = entries[0]
-    raw = _request("https://cdn.opencompass.org.cn/" + latest["fileName"])
-    payload = json.loads(raw)
+    override = _endpoint_override("oc")
+    if override:
+        endpoint = override
+        raw = _request(endpoint, timeout=90)
+        payload = json.loads(raw)
+        updated_at = ""
+    else:
+        months = _request_json(
+            "https://rank.opencompass.org.cn/gw/opencompass-be/api/v1/rank/listRankTableAvailableMonths",
+            data={"rankingType": 0, "benchmarkType": 1},
+            headers={"Origin": "https://rank.opencompass.org.cn",
+                     "Referer": "https://rank.opencompass.org.cn/"},
+        )
+        entries = months.get("data") or []
+        if not entries:
+            raise FetchError("OpenCompass 没有返回可用月份")
+        latest = entries[0]
+        endpoint = "https://cdn.opencompass.org.cn/" + latest["fileName"]
+        raw = _request(endpoint)
+        payload = json.loads(raw)
+        updated_at = latest.get("updateTime") or ""
     items = []
     for row in payload.get("OverallTable") or []:
         name = row.get("model")
@@ -571,11 +660,13 @@ def fetch_oc():
         items.append(_item(name, row.get("org"), row.get("Average"), metrics=metrics, details=details))
     if not items:
         raise FetchError("OpenCompass 榜单解析为空")
+    _record_endpoint("oc", endpoint)
     return {
         **SOURCES["oc"],
         "items": _sort_items(items),
         "count": len(items),
-        "updatedAt": latest.get("updateTime") or "",
+        "updatedAt": updated_at,
+        "endpoint": endpoint,
     }
 
 
@@ -586,10 +677,11 @@ def fetch_hf():
     networks. The same data is available as a much smaller Parquet file on the
     Hub and on hf-mirror.com.
     """
-    parquet_urls = [
-        "https://hf-mirror.com/datasets/open-llm-leaderboard/contents/resolve/main/data/train-00000-of-00001.parquet",
-        "https://huggingface.co/datasets/open-llm-leaderboard/contents/resolve/main/data/train-00000-of-00001.parquet",
-    ]
+    override = _endpoint_override("hf")
+    endpoint = override or "https://hf-mirror.com/datasets/open-llm-leaderboard/contents/resolve/main/data/train-00000-of-00001.parquet"
+    parquet_urls = [endpoint]
+    if not override:
+        parquet_urls.append("https://huggingface.co/datasets/open-llm-leaderboard/contents/resolve/main/data/train-00000-of-00001.parquet")
     items = []
     try:
         import pyarrow.parquet as pq
@@ -634,11 +726,13 @@ def fetch_hf():
 
     if not items:
         raise FetchError("Hugging Face 榜单解析为空")
+    _record_endpoint("hf", endpoint)
     return {
         **SOURCES["hf"],
         "items": _sort_items(items),
         "count": len(items),
         "updatedAt": datetime.now().strftime("%Y-%m-%d"),
+        "endpoint": endpoint,
     }
 
 
@@ -650,12 +744,12 @@ def fetch_lmsys():
     except Exception as exc:  # pragma: no cover - dependency error path
         raise FetchError("缺少 pyarrow，请运行 .venv/bin/pip install -r requirements.txt") from exc
 
-    raw = _request_first([
-        "https://hf-mirror.com/datasets/lmarena-ai/leaderboard-dataset/"
-        "resolve/main/text/latest-00000-of-00001.parquet",
-        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/"
-        "resolve/main/text/latest-00000-of-00001.parquet",
-    ], timeout=120)
+    override = _endpoint_override("lmsys")
+    endpoint = override or "https://hf-mirror.com/datasets/lmarena-ai/leaderboard-dataset/resolve/main/text/latest-00000-of-00001.parquet"
+    urls = [endpoint]
+    if not override:
+        urls.append("https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/main/text/latest-00000-of-00001.parquet")
+    raw = _request_first(urls, timeout=120)
     table = pq.read_table(io.BytesIO(raw))
     overall = table.filter(pc.equal(table["category"], "overall"))
     rows = overall.to_pylist()
@@ -678,11 +772,13 @@ def fetch_lmsys():
             updated = publish_date
     if not items:
         raise FetchError("LMSYS Arena 榜单解析为空")
+    _record_endpoint("lmsys", endpoint)
     return {
         **SOURCES["lmsys"],
         "items": _sort_items(items),
         "count": len(items),
         "updatedAt": updated,
+        "endpoint": endpoint,
     }
 
 
@@ -729,9 +825,8 @@ def fetch_livebench():
         for column in columns:
             weighted_columns[column] = weight
 
-    csv_raw = _request(f"https://livebench.ai/data/{release}/table.csv", timeout=45).decode(
-        "utf-8", "replace"
-    )
+    endpoint = _endpoint_override("livebench") or f"https://livebench.ai/data/{release}/table.csv"
+    csv_raw = _request(endpoint, timeout=45).decode("utf-8", "replace")
     rows = list(csv.DictReader(io.StringIO(csv_raw)))
     items = []
     suite_labels = {
@@ -761,32 +856,41 @@ def fetch_livebench():
     if not items:
         raise FetchError("LiveBench 榜单解析为空")
     pretty_date = f"{release[:4]}-{release[4:6]}-{release[6:8]}"
+    _record_endpoint("livebench", endpoint)
     return {
         **SOURCES["livebench"],
         "items": _sort_items(items),
         "count": len(items),
         "updatedAt": pretty_date,
+        "endpoint": endpoint,
     }
 
 
 def fetch_superclue():
     """SuperCLUE General leaderboard, latest monthly XLSX."""
     now = datetime.now()
+    override = _endpoint_override("superclue")
     selected = None
-    for back in range(0, 18):
-        year = now.year
-        month = now.month - back
-        while month <= 0:
-            month += 12
-            year -= 1
-        filename = quote(f"{year}年{month}月.xlsx")
-        url = "https://www.superclueai.com/data/generalboard/" + filename
-        try:
-            raw = _request(url, timeout=35)
-        except FetchError:
-            continue
-        selected = (year, month, raw)
-        break
+    if override:
+        raw = _request(override, timeout=60)
+        selected = (now.year, now.month, raw)
+        endpoint = override
+    else:
+        for back in range(0, 18):
+            year = now.year
+            month = now.month - back
+            while month <= 0:
+                month += 12
+                year -= 1
+            filename = quote(f"{year}年{month}月.xlsx")
+            url = "https://www.superclueai.com/data/generalboard/" + filename
+            try:
+                raw = _request(url, timeout=35)
+            except FetchError:
+                continue
+            selected = (year, month, raw)
+            endpoint = url
+            break
     if selected is None:
         raise FetchError("未找到 SuperCLUE 月度榜单文件")
     year, month, raw = selected
@@ -825,11 +929,13 @@ def fetch_superclue():
         items.append(_item(name, row[org_index], score, metrics=metrics, details=details))
     if not items:
         raise FetchError("SuperCLUE 榜单解析为空")
+    _record_endpoint("superclue", endpoint)
     return {
         **SOURCES["superclue"],
         "items": _sort_items(items),
         "count": len(items),
         "updatedAt": f"{year}-{month:02d}",
+        "endpoint": endpoint,
     }
 
 
@@ -997,6 +1103,9 @@ class Handler(SimpleHTTPRequestHandler):
                 ]
             })
             return
+        if parsed.path == "/api/source-config":
+            self._send_json(200, _source_config_payload())
+            return
         if parsed.path.startswith("/api/rankings/"):
             key = parsed.path[len("/api/rankings/"):].strip("/")
             if key not in FETCHERS:
@@ -1015,6 +1124,40 @@ class Handler(SimpleHTTPRequestHandler):
             self._send_json(200, payload)
             return
         return super().do_GET()
+
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        if parsed.path != "/api/source-config":
+            self._send_json(404, {"error": "not found"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+            body = self.rfile.read(length) if length else b"{}"
+            data = json.loads(body.decode("utf-8"))
+            key = str(data.get("tab") or "").strip()
+            endpoint = str(data.get("endpoint") or "").strip()
+            if key not in SOURCES:
+                raise ValueError("unknown source")
+            if endpoint:
+                target = urlparse(endpoint)
+                if target.scheme not in {"http", "https"} or not target.netloc:
+                    raise ValueError("invalid endpoint")
+            with _ENDPOINT_LOCK:
+                config = _load_endpoint_config()
+                overrides = config.setdefault("overrides", {})
+                if endpoint:
+                    overrides[key] = endpoint
+                else:
+                    overrides.pop(key, None)
+                _save_endpoint_config(config)
+            try:
+                _cache_file(key).unlink(missing_ok=True)
+            except OSError:
+                pass
+            self._send_json(200, _source_config_payload())
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
 
     def end_headers(self):
         if self.path.endswith((".html", "/")) or self.path.startswith("/api/"):

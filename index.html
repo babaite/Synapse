@@ -36,6 +36,7 @@
   
   --card-bg: rgba(255, 255, 255, 0.75);
   --card-border: rgba(255, 255, 255, 0.9);
+  --sheet-bg: #F2F2F7;
   --sheet-card: #FFFFFF;
   --sep: rgba(60, 60, 67, 0.12);
   
@@ -58,7 +59,8 @@ html[data-theme="dark"] {
   
   --card-bg: rgba(28, 28, 30, 0.75);
   --card-border: rgba(84, 84, 88, 0.5);
-  --sheet-card: #1C1C1E;
+  --sheet-bg: #1C1C1E;
+  --sheet-card: #2C2C2E;
   --sep: rgba(84, 84, 88, 0.5);
   
   --rank-1: #FF453A; --rank-2: #FFD60A; --rank-3: #E59A5C;
@@ -419,9 +421,9 @@ body.sheet-open .scrim { pointer-events: auto; }
   position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto;
   width: 100%; max-width: 640px; height: min(92dvh, 860px); max-height: 92dvh;
   z-index: 100; display: flex; flex-direction: column;
-  background: var(--bg-base); color: var(--text);
+  background: var(--sheet-bg); color: var(--text);
   border-radius: 24px 24px 0 0;
-  box-shadow: 0 -12px 46px rgba(0, 0, 0, 0.20);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.12);
   transform: translate3d(0, 100%, 0);
   will-change: transform;
   overflow: hidden;
@@ -455,13 +457,12 @@ body.sheet-open .scrim { pointer-events: auto; }
   overflow-y: auto; -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 2px 16px 26px;
-  background: var(--bg-base);
+  background: var(--sheet-bg);
   scrollbar-width: none;
   will-change: transform;
 }
 .settings-page::-webkit-scrollbar { width: 0; height: 0; }
 #settingsRoot { z-index: 1; transition: transform .28s cubic-bezier(.32,.72,0,1); }
-#settingsSubpage { z-index: 2; transform: translateX(100%); transition: transform .28s cubic-bezier(.32,.72,0,1); }
 .settings-caption {
   margin: 18px 16px 7px; color: var(--text-3);
   font-size: 12px; font-weight: 500;
@@ -478,12 +479,16 @@ body.sheet-open .scrim { pointer-events: auto; }
 }
 .settings-add-button:active { opacity: .75; }
 .settings-row {
+  position: relative;
   width: 100%; min-height: 48px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   padding: 11px 16px; border: none; background: transparent;
   color: var(--text); font: inherit; font-size: 15px; text-align: left;
 }
-.settings-row + .settings-row { border-top: .5px solid var(--sep); }
+.settings-row + .settings-row::before {
+  content: ''; position: absolute; left: 16px; right: 16px; top: 0;
+  height: .5px; background: var(--sep);
+}
 button.settings-row { cursor: pointer; }
 button.settings-row:active { background: var(--fill); }
 .settings-value { color: var(--text-3); font-size: 14px; text-align: right; }
@@ -496,7 +501,7 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
 .settings-top-group { margin-top: 12px; }
 .switch-row { cursor: pointer; }
 .ios-switch {
-  position: relative; width: 51px; height: 31px; flex: 0 0 51px;
+  position: relative; width: 58px; height: 26px; flex: 0 0 58px;
   display: inline-block;
 }
 .ios-switch input {
@@ -508,13 +513,13 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
   background: var(--fill); transition: background .25s ease;
 }
 .switch-thumb {
-  position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
+  position: absolute; top: 2px; left: 2px; width: 22px; height: 22px;
   border-radius: 50%; background: #FFFFFF;
   box-shadow: 0 2px 5px rgba(0, 0, 0, .22);
   transition: transform .28s cubic-bezier(.32, .72, 0, 1);
 }
 .ios-switch input:checked + .switch-track { background: #34C759; }
-.ios-switch input:checked + .switch-track .switch-thumb { transform: translateX(20px); }
+.ios-switch input:checked + .switch-track .switch-thumb { transform: translateX(32px); }
 
 .settings-chevron {
   width: 15px; height: 15px; flex: 0 0 15px;
@@ -531,10 +536,39 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
 .settings-plus {
   display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%;
-  background: var(--fill); font-size: 17px; line-height: 1;
+  background: var(--fill); color: var(--blue); flex: 0 0 20px;
 }
+.settings-plus svg { width: 11px; height: 11px; display: block; }
 .settings-page { display: block; }
 .settings-page[hidden] { display: none; }
+
+.settings-subpage {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column;
+  background: var(--sheet-bg);
+  transform: translateX(100%);
+  transition: transform .32s cubic-bezier(.32, .72, 0, 1);
+  will-change: transform;
+  overflow: hidden;
+}
+.settings-subpage[hidden] { display: none; }
+.subpage-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 2px 16px 26px;
+  scrollbar-width: none;
+}
+.subpage-scroll::-webkit-scrollbar { width: 0; height: 0; }
+.subpage-scrollbar { top: 70px; bottom: 8px; z-index: 6; }
+.sheet-check {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: none; background: var(--blue); color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transform: translateZ(0);
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .2s;
+}
+.sheet-check.is-pressed { transform: scale(.88) translateZ(0); transition: transform .1s ease-out; }
+.sheet-check.is-busy { opacity: .55; pointer-events: none; }
 .settings-note {
   margin: 12px 16px 0; color: var(--text-3); font-size: 12px; line-height: 1.5;
 }
@@ -542,7 +576,11 @@ html[data-theme="dark"] .settings-source-name img.settings-logo-invert { filter:
   display: flex; align-items: center; gap: 16px;
   min-height: 50px; padding: 10px 16px;
 }
-.settings-field + .settings-field { border-top: .5px solid var(--sep); }
+.settings-field { position: relative; }
+.settings-field + .settings-field::before {
+  content: ''; position: absolute; left: 16px; right: 16px; top: 0;
+  height: .5px; background: var(--sep);
+}
 .settings-field span { flex: 0 0 auto; color: var(--text); font-size: 15px; }
 .settings-field input {
   flex: 1; min-width: 0; border: none; outline: none; background: transparent;
@@ -690,19 +728,31 @@ body.sheet-open .page-scrollbar { opacity: 0 !important; }
       <div class="settings-caption">榜单源</div>
       <div class="settings-group" id="settingsSources"></div>
       <button class="settings-add-button" id="addSourceButton" type="button">
-        <span class="settings-plus">+</span>新增源…
+        <span class="settings-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>新增源…
       </button>
 
       <div class="settings-caption">关于</div>
       <div class="settings-group">
         <div class="settings-row">
           <span>版本</span>
-          <span class="settings-value" id="appVersion">0.2</span>
+          <span class="settings-value" id="appVersion">0.3</span>
         </div>
       </div>
     </div>
-    <div class="settings-page" id="settingsSubpage" hidden></div>
     <div class="sheet-scrollbar" id="sheetScrollbar" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="settings-subpage" id="settingsSubpage" hidden>
+    <div class="subpage-top sheet-top">
+      <button class="sheet-circle" type="button" data-page-action="back" aria-label="返回">
+        <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="sheet-title" id="subpageTitle">编辑源</div>
+      <button class="sheet-check" type="button" data-page-action="save" aria-label="保存">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      </button>
+    </div>
+    <div class="subpage-scroll" id="subpageScroll"></div>
+    <div class="sheet-scrollbar subpage-scrollbar" id="subpageScrollbar" aria-hidden="true"><span></span></div>
   </div>
 </section>
 <div class="page-scrollbar" id="pageScrollbar" aria-hidden="true"><span></span></div>
@@ -1671,19 +1721,26 @@ const settingsClose = document.getElementById('settingsClose');
 const settingsRoot = document.getElementById('settingsRoot');
 const settingsSubpage = document.getElementById('settingsSubpage');
 const settingsTitle = document.getElementById('settingsTitle');
+const subpageTitle = document.getElementById('subpageTitle');
+const subpageScroll = document.getElementById('subpageScroll');
+const subpageScrollbar = document.getElementById('subpageScrollbar');
+const subpageCheck = settingsSubpage.querySelector('.sheet-check');
+const subpageBack = settingsSubpage.querySelector('[data-page-action="back"]');
 const settingsSources = document.getElementById('settingsSources');
 const addSourceButton = document.getElementById('addSourceButton');
 const followSystem = document.getElementById('followSystem');
 const appVersionEl = document.getElementById('appVersion');
 const pageScrollbar = document.getElementById('pageScrollbar');
 const sheetScrollbar = document.getElementById('sheetScrollbar');
+let sourceEndpoints = {};
 const CHEVRON = '<svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
 bindPress(themeBtn);
 bindPress(refreshBtn);
 bindPress(settingsBtn);
-bindPress(settingsBack);
 bindPress(settingsClose);
+bindPress(subpageCheck);
+bindPress(subpageBack);
 
 function haptic(ms = 10) {
   if (navigator.vibrate) {
@@ -1747,7 +1804,7 @@ let sheetAnim = null;
 let pageTimer = 0;
 let suppressSourceClick = false;
 let sortState = null;
-let appVersion = '0.2';
+let appVersion = '0.3';
 
 function readSourceOrder() {
   try {
@@ -1845,16 +1902,16 @@ function resetPages() {
   settingsView = 'root';
   settingsRoot.hidden = false;
   settingsSubpage.hidden = true;
-  settingsSubpage.innerHTML = '';
+  subpageScroll.innerHTML = '';
   settingsSubpage.style.transition = 'none';
   settingsSubpage.style.transform = '';
   settingsRoot.style.transition = 'none';
   settingsRoot.style.transform = '';
   settingsRoot.inert = false;
-  settingsBack.hidden = true;
   settingsTitle.textContent = '设置';
   settingsRoot.scrollTop = 0;
   hideBar(sheetScrollbar);
+  hideBar(subpageScrollbar);
   requestAnimationFrame(() => {
     settingsSubpage.style.transition = '';
     settingsRoot.style.transition = '';
@@ -1863,9 +1920,8 @@ function resetPages() {
 
 function animateToSubpage(titleText) {
   if (settingsView === 'sub') {
-    settingsTitle.textContent = titleText;
-    settingsSubpage.scrollTop = 0;
-    hideBar(sheetScrollbar);
+    subpageTitle.textContent = titleText;
+    hideBar(subpageScrollbar);
     return;
   }
   settingsView = 'sub';
@@ -1878,64 +1934,47 @@ function animateToSubpage(titleText) {
   settingsSubpage.style.transition = '';
   settingsRoot.style.transition = '';
   settingsSubpage.style.transform = 'translateX(0)';
-  settingsRoot.style.transform = 'translateX(-20px)';
-  settingsSubpage.scrollTop = 0;
-  settingsBack.hidden = false;
-  settingsTitle.textContent = titleText;
+  settingsRoot.style.transform = 'translateX(-64px)';
+  subpageTitle.textContent = titleText;
+  subpageScroll.scrollTop = 0;
   settingsRoot.inert = true;
   hideBar(sheetScrollbar);
+  hideBar(subpageScrollbar);
 }
 
 function goBackToRoot() {
   if (settingsView !== 'sub') return;
   settingsView = 'root';
-  settingsBack.hidden = true;
-  settingsTitle.textContent = '设置';
   settingsRoot.inert = false;
   settingsSubpage.style.transform = 'translateX(100%)';
   settingsRoot.style.transform = 'translateX(0)';
-  hideBar(sheetScrollbar);
+  hideBar(subpageScrollbar);
   clearTimeout(pageTimer);
   pageTimer = setTimeout(() => {
     if (settingsView !== 'root') return;
     settingsSubpage.hidden = true;
-    settingsSubpage.innerHTML = '';
-  }, 300);
+    subpageScroll.innerHTML = '';
+  }, 320);
+}
+
+function getEndpointFor(tab) {
+  if (sourceEndpoints[tab] && sourceEndpoints[tab].endpoint) return sourceEndpoints[tab].endpoint;
+  if (DATA[tab] && DATA[tab].endpoint) return DATA[tab].endpoint;
+  return '';
 }
 
 function renderBuiltinSourcePage(tab) {
   const source = SOURCE_META[tab];
   if (!source) return;
-  const data = DATA[tab];
-  const count = INFLIGHT[tab]
-    ? '加载中…'
-    : (data && Array.isArray(data.items) ? `${data.items.length} 条` : '未加载');
-  const url = getSourceUrl(tab);
+  const endpoint = getEndpointFor(tab);
   settingsSubpage.dataset.pageKind = 'builtin';
   settingsSubpage.dataset.sourceTab = tab;
-  settingsSubpage.innerHTML = `
+  subpageScroll.innerHTML = `
     <div class="settings-group">
       <label class="settings-field"><span>名称</span><input id="builtinEditName" maxlength="40" value="${esc(getSourceName(tab))}"></label>
-      <label class="settings-field"><span>网址</span><input id="builtinEditUrl" type="url" inputmode="url" value="${esc(url)}" placeholder="https://"></label>
+      <label class="settings-field"><span>抓包网址</span><input id="builtinEditUrl" type="url" inputmode="url" value="${esc(endpoint)}" placeholder="https://"></label>
     </div>
-    <p class="settings-note">修改只影响本机显示名称和打开地址，数据抓取仍使用内置接口。</p>
-    <button class="settings-primary" type="button" data-page-action="save-builtin-edit">保存修改</button>
-    <div class="settings-group settings-actions-group">
-      <button class="settings-row" type="button" data-page-action="switch">
-        <span>切换到该榜单</span>${CHEVRON}
-      </button>
-      <button class="settings-row" type="button" data-page-action="refresh">
-        <span>刷新此榜单</span>
-        <span class="settings-value settings-action" id="sourceRefreshLabel">${INFLIGHT[tab] ? '刷新中…' : '立即刷新'}</span>
-      </button>
-      <div class="settings-row">
-        <span>数据状态</span>
-        <span class="settings-value">${count}</span>
-      </div>
-      ${url ? `<a class="settings-row" href="${esc(url)}" target="_blank" rel="noopener">
-        <span>打开数据源</span>${CHEVRON}
-      </a>` : ''}
-    </div>`;
+    <p class="settings-note">这里会显示该榜单实际的数据抓包地址。修改后会用于本地数据抓取；留空则恢复内置地址。</p>`;
   animateToSubpage(getSourceName(tab));
 }
 
@@ -1948,13 +1987,12 @@ function renderCustomSourcePage(id) {
   }
   settingsSubpage.dataset.pageKind = 'custom';
   settingsSubpage.dataset.sourceId = id;
-  settingsSubpage.innerHTML = `
+  subpageScroll.innerHTML = `
     <div class="settings-group">
       <label class="settings-field"><span>名称</span><input id="customEditName" maxlength="40" value="${esc(source.name)}"></label>
       <label class="settings-field"><span>网址</span><input id="customEditUrl" type="url" inputmode="url" value="${esc(source.url)}"></label>
     </div>
-    <button class="settings-primary" type="button" data-page-action="save-custom-edit">保存修改</button>
-    <div class="settings-group settings-danger-group">
+    <div class="settings-group">
       <button class="settings-row settings-destructive" type="button" data-page-action="delete-custom">
         <span>删除源</span>
       </button>
@@ -1965,12 +2003,11 @@ function renderCustomSourcePage(id) {
 
 function renderAddSourcePage() {
   settingsSubpage.dataset.pageKind = 'add';
-  settingsSubpage.innerHTML = `
+  subpageScroll.innerHTML = `
     <div class="settings-group">
       <label class="settings-field"><span>名称</span><input id="customSourceName" maxlength="40" placeholder="例如：某榜单"></label>
       <label class="settings-field"><span>网址</span><input id="customSourceUrl" type="url" inputmode="url" placeholder="https://"></label>
     </div>
-    <button class="settings-primary" type="button" data-page-action="save-custom">添加源</button>
     <p class="settings-note">自定义源仅保存在本机，用于快速打开对应网页，不参与排行榜抓取。</p>`;
   animateToSubpage('新增源');
 }
@@ -2001,107 +2038,116 @@ settingsSources.addEventListener('click', event => {
 
 addSourceButton.addEventListener('click', renderAddSourcePage);
 
-settingsSubpage.addEventListener('click', async event => {
+async function loadSourceConfig() {
+  try {
+    const response = await fetch('/api/source-config', { cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    sourceEndpoints = data.sources || {};
+    if (settingsOpen && settingsView === 'sub' && settingsSubpage.dataset.pageKind === 'builtin') {
+      const tab = settingsSubpage.dataset.sourceTab;
+      const field = document.getElementById('builtinEditUrl');
+      if (field && document.activeElement !== field) field.value = getEndpointFor(tab);
+    }
+  } catch (e) {}
+}
+
+async function saveSubpage() {
+  const kind = settingsSubpage.dataset.pageKind;
+  if (subpageCheck) subpageCheck.classList.add('is-busy');
+  try {
+    if (kind === 'builtin') {
+      const tab = settingsSubpage.dataset.sourceTab;
+      const nameInput = document.getElementById('builtinEditName');
+      const urlInput = document.getElementById('builtinEditUrl');
+      const name = nameInput ? nameInput.value.trim() : '';
+      const rawUrl = urlInput ? urlInput.value.trim() : '';
+      if (!tab || !name) {
+        showToast('请填写名称');
+        return;
+      }
+      let endpoint = '';
+      if (rawUrl) {
+        endpoint = validSourceUrl(rawUrl);
+        if (!endpoint) {
+          showToast('抓包网址格式不正确');
+          return;
+        }
+      }
+      const response = await fetch('/api/source-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tab, endpoint })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || '保存失败');
+      sourceEndpoints = data.sources || sourceEndpoints;
+      if (!sourceOverrides[tab] || typeof sourceOverrides[tab] !== 'object') sourceOverrides[tab] = {};
+      sourceOverrides[tab].name = name;
+      try { localStorage.setItem('lg-source-overrides', JSON.stringify(sourceOverrides)); } catch (e) {}
+      applySourceOverrides();
+      updateSettingsUI();
+      goBackToRoot();
+      showToast('已保存，新的抓包地址将在下次刷新时生效');
+      return;
+    }
+    if (kind === 'custom') {
+      const id = settingsSubpage.dataset.sourceId;
+      const source = customSources.find(item => item.id === id);
+      if (!source) return;
+      const name = (document.getElementById('customEditName')?.value || '').trim();
+      const url = validSourceUrl(document.getElementById('customEditUrl')?.value || '');
+      if (!name || !url) {
+        showToast('请填写名称和有效网址');
+        return;
+      }
+      source.name = name;
+      source.url = url;
+      saveCustomSources();
+      updateSettingsUI();
+      goBackToRoot();
+      showToast('已保存修改');
+      return;
+    }
+    if (kind === 'add') {
+      const name = (document.getElementById('customSourceName')?.value || '').trim();
+      const url = validSourceUrl(document.getElementById('customSourceUrl')?.value || '');
+      if (!name || !url) {
+        showToast('请填写名称和有效网址');
+        return;
+      }
+      customSources.push({ id: 'custom-' + Date.now().toString(36), name, url });
+      saveCustomSources();
+      updateSettingsUI();
+      goBackToRoot();
+      showToast('已添加源');
+    }
+  } catch (error) {
+    showToast(error.message || '保存失败');
+  } finally {
+    if (subpageCheck) subpageCheck.classList.remove('is-busy');
+  }
+}
+
+settingsSubpage.addEventListener('click', event => {
   const actionEl = event.target.closest('[data-page-action]');
   if (!actionEl) return;
   const action = actionEl.dataset.pageAction;
-  if (action === 'switch') {
-    const tab = settingsSubpage.dataset.sourceTab;
-    closeSettings();
-    if (tab && tab !== activeTab) {
-      const tabButton = document.querySelector(`.tab[data-tab="${tab}"]`);
-      if (tabButton) tabButton.click();
-    }
+  if (action === 'back') {
+    goBackToRoot();
     return;
   }
-  if (action === 'refresh') {
-    const tab = settingsSubpage.dataset.sourceTab;
-    if (!tab || INFLIGHT[tab]) return;
-    const label = document.getElementById('sourceRefreshLabel');
-    if (label) label.textContent = '刷新中…';
-    try {
-      await loadSource(tab, true);
-    } catch (error) {
-      // loadSource already surfaced the error.
-    }
-    if (settingsOpen && settingsView === 'sub' && settingsSubpage.dataset.pageKind === 'builtin') {
-      renderBuiltinSourcePage(tab);
-    }
-    return;
-  }
-  if (action === 'save-builtin-edit') {
-    const tab = settingsSubpage.dataset.sourceTab;
-    if (!tab || !SOURCE_META[tab]) return;
-    const nameInput = document.getElementById('builtinEditName');
-    const urlInput = document.getElementById('builtinEditUrl');
-    const name = nameInput ? nameInput.value.trim() : '';
-    const rawUrl = urlInput ? urlInput.value.trim() : '';
-    if (!name) {
-      showToast('请填写名称');
-      return;
-    }
-    let url = '';
-    if (rawUrl) {
-      url = validSourceUrl(rawUrl);
-      if (!url) {
-        showToast('网址格式不正确');
-        return;
-      }
-    }
-    if (!sourceOverrides[tab] || typeof sourceOverrides[tab] !== 'object') sourceOverrides[tab] = {};
-    sourceOverrides[tab].name = name;
-    if (url) sourceOverrides[tab].url = url;
-    else delete sourceOverrides[tab].url;
-    try { localStorage.setItem('lg-source-overrides', JSON.stringify(sourceOverrides)); } catch (e) {}
-    applySourceOverrides();
-    updateSettingsUI();
-    renderBuiltinSourcePage(tab);
-    showToast('已保存修改');
+  if (action === 'save') {
+    saveSubpage();
     return;
   }
   if (action === 'delete-custom') {
     const id = settingsSubpage.dataset.sourceId;
     customSources = customSources.filter(item => item.id !== id);
     saveCustomSources();
-    goBackToRoot();
     updateSettingsUI();
+    goBackToRoot();
     showToast('已删除该源');
-    return;
-  }
-  if (action === 'save-custom-edit') {
-    const id = settingsSubpage.dataset.sourceId;
-    const source = customSources.find(item => item.id === id);
-    if (!source) return;
-    const nameInput = document.getElementById('customEditName');
-    const urlInput = document.getElementById('customEditUrl');
-    const name = nameInput ? nameInput.value.trim() : '';
-    const url = validSourceUrl(urlInput ? urlInput.value : '');
-    if (!name || !url) {
-      showToast('请填写名称和有效网址');
-      return;
-    }
-    source.name = name;
-    source.url = url;
-    saveCustomSources();
-    goBackToRoot();
-    updateSettingsUI();
-    showToast('已保存修改');
-    return;
-  }
-  if (action === 'save-custom') {
-    const nameInput = document.getElementById('customSourceName');
-    const urlInput = document.getElementById('customSourceUrl');
-    const name = nameInput ? nameInput.value.trim() : '';
-    const url = validSourceUrl(urlInput ? urlInput.value : '');
-    if (!name || !url) {
-      showToast('请填写名称和有效网址');
-      return;
-    }
-    customSources.push({ id: 'custom-' + Date.now().toString(36), name, url });
-    saveCustomSources();
-    goBackToRoot();
-    updateSettingsUI();
-    showToast('已添加源');
   }
 });
 
@@ -2171,6 +2217,7 @@ function openSettings() {
   appEl.setAttribute('aria-hidden', 'true');
   appEl.setAttribute('inert', '');
   hideBar(sheetScrollbar);
+  hideBar(subpageScrollbar);
   animateSheetTo(1);
   requestAnimationFrame(() => { if (settingsOpen) settingsSheet.focus({ preventScroll: true }); });
 }
@@ -2197,7 +2244,6 @@ function closeSettings() {
 settingsBtn.addEventListener('click', openSettings);
 settingsClose.addEventListener('click', closeSettings);
 settingsScrim.addEventListener('click', closeSettings);
-settingsBack.addEventListener('click', goBackToRoot);
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !settingsOpen) return;
   if (settingsView === 'sub') goBackToRoot();
@@ -2289,22 +2335,27 @@ function updatePageScrollbar() {
 }
 
 function activeSettingsPage() {
-  return settingsView === 'root' ? settingsRoot : settingsSubpage;
+  return settingsView === 'root' ? settingsRoot : subpageScroll;
+}
+
+function activeSettingsScrollbar() {
+  return settingsView === 'root' ? sheetScrollbar : subpageScrollbar;
 }
 
 function updateSheetScrollbar(show) {
   const page = activeSettingsPage();
   if (!settingsOpen || !page) return;
-  updateScrollBar(sheetScrollbar, page.scrollTop, page.scrollHeight, page.clientHeight, show);
+  updateScrollBar(activeSettingsScrollbar(), page.scrollTop, page.scrollHeight, page.clientHeight, show);
 }
 
 window.addEventListener('scroll', updatePageScrollbar, { passive: true });
 window.addEventListener('resize', () => {
   hideBar(sheetScrollbar);
+  hideBar(subpageScrollbar);
   hideBar(pageScrollbar);
 }, { passive: true });
 settingsRoot.addEventListener('scroll', () => { if (settingsView === 'root') updateSheetScrollbar(true); }, { passive: true });
-settingsSubpage.addEventListener('scroll', () => { if (settingsView === 'sub') updateSheetScrollbar(true); }, { passive: true });
+subpageScroll.addEventListener('scroll', () => { if (settingsView === 'sub') updateSheetScrollbar(true); }, { passive: true });
 
 function cancelSort() {
   if (!sortState) return;
@@ -2412,6 +2463,7 @@ function loadVersion() {
 applySourceOverrides();
 applyTabOrder();
 loadVersion();
+loadSourceConfig();
 applyThemeMode(themeMode);
 
 window.addEventListener('scroll', () => {
